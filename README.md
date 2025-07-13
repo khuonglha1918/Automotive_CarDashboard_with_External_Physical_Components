@@ -64,6 +64,7 @@ INFOTAINMENTAPP_RESEARCH/
 ├── 🧾 .gitignore            # 🚫 Git ignored files
 ├── 🧾 CMakeLists.txt        # 🏗️ Build configuration
 └── 🧾 CMakeLists.txt.user   # 🛠️ User-specific Qt Creator settings
+```
 
 
 ## 📚 Research Scope

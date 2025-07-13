@@ -3,7 +3,7 @@
 
 #include <QObject>
 
-class AppController
+class AppController : public QObject
 {
     Q_OBJECT
 public:

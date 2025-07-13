@@ -1,0 +1,10 @@
+<RCC>
+    <qresource prefix="/">
+        <file>resource/next.png</file>
+        <file>resource/pause.png</file>
+        <file>resource/play.png</file>
+        <file>resource/previous.png</file>
+        <file>resource/repeat.png</file>
+        <file>resource/shuffle.png</file>
+    </qresource>
+</RCC>

@@ -3,7 +3,7 @@
 
 #include <QObject>
 
-class MediaController
+class MediaController: public QObject
 {
     Q_OBJECT
 public:

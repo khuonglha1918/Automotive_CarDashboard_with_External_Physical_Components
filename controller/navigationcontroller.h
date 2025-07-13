@@ -3,7 +3,7 @@
 
 #include <QObject>
 
-class NavigationController
+class NavigationController: public QObject
 {
     Q_OBJECT
 public:

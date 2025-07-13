@@ -4,12 +4,14 @@ project(infotainment-app VERSION 0.1 LANGUAGES CXX)
 
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTORCC ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Quick)
 
 
 qt_add_executable(appinfotainment-app
     main.cpp
+    rsc.qrc
 )
 
 qt_add_qml_module(appinfotainment-app
@@ -32,6 +34,8 @@ qt_add_qml_module(appinfotainment-app
         SOURCES services/canbusservice.h services/canbusservice.cpp
         SOURCES services/bluetoothservice.h services/bluetoothservice.cpp
         SOURCES services/gpsservice.h services/gpsservice.cpp
+        QML_FILES view/Component/CustomProgressBar.qml
+        RESOURCES rsc.qrc
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.

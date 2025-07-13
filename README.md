@@ -39,6 +39,8 @@ This project is developed for research and education purposes in the domain of e
 ---
 
 ## 📂 Project Structure
+
+```bash
 INFOTAINMENTAPP_RESEARCH/
 ├── 📂model/                 # 🔹 Model: Data structures, business logic
 │   └── ...                 # e.g., TrackModel.qml, PlaylistData.cpp
@@ -52,7 +54,8 @@ INFOTAINMENTAPP_RESEARCH/
 ├── 📂resource/              # 🖼️ Icons, images, fonts, styles
 ├── 📂reference/             # 📁 Documentation and design references
 │   └── 📂Design/
-│       └── ... 
+│       └── ...             # e.g., Target_Design.jpg
+│
 ├── 📂build/                 # ⚙️ Build directory (optional, generated)
 ├── 🧾 main.cpp              # 🚀 Entry point (C++)
 ├── 🧾 Main.qml              # 🔸 Root QML view
@@ -61,6 +64,7 @@ INFOTAINMENTAPP_RESEARCH/
 ├── 🧾 .gitignore            # 🚫 Git ignored files
 ├── 🧾 CMakeLists.txt        # 🏗️ Build configuration
 └── 🧾 CMakeLists.txt.user   # 🛠️ User-specific Qt Creator settings
+
 
 ## 📚 Research Scope
 - This project is part of ongoing research at FPT Cranes Lab, focusing on:

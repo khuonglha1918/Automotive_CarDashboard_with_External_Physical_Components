@@ -113,14 +113,14 @@ Item {
 
     Rectangle {
         id: rect_ShuffleButton
-        height: root.height/5
+        height: root.height/7
         width: height
         color: "transparent"
         anchors {
             bottom: root.bottom
             left: root.left
-            bottomMargin: root.spacing*3
-            leftMargin: root.spacing*3
+            bottomMargin: root.spacing*4
+            leftMargin: root.spacing*4
         }
         Image {
             id: img_ShuffleButton
@@ -131,14 +131,14 @@ Item {
 
     Rectangle {
         id: rect_PreviousButton
-        height: root.height/5
+        height: root.height/7
         width: height
         color: "transparent"
         anchors {
             bottom: root.bottom
             left: root.left
-            bottomMargin: root.spacing*3
-            leftMargin: root.spacing*6 + width
+            bottomMargin: root.spacing*4
+            leftMargin: root.spacing*8 + width
         }
         Image {
             id: img_PreviousButton
@@ -149,14 +149,14 @@ Item {
 
     Rectangle {
         id: rect_PausePlayButton
-        height: root.height/5
+        height: root.height/7
         width: height
         color: "transparent"
         anchors {
             bottom: root.bottom
             left: root.left
-            bottomMargin: root.spacing*3
-            leftMargin: root.spacing*9 + width*2
+            bottomMargin: root.spacing*4
+            leftMargin: root.spacing*12 + width*2
         }
         Image {
             id: img_PausePlayButton
@@ -167,32 +167,33 @@ Item {
 
     Rectangle {
         id: rect_nextButton
-        height: root.height/5
+        height: root.height/7
         width: height
         color: "transparent"
         anchors {
             bottom: root.bottom
             left: root.left
-            bottomMargin: root.spacing*3
-            leftMargin: root.spacing*12 + width*3
+            bottomMargin: root.spacing*4
+            leftMargin: root.spacing*16 + width*3
         }
         Image {
             id: img_nextButton
             anchors.fill: parent
-            source: "qrc:/resource/next.png"
+            source: "qrc:/resource/previous.png"
         }
+        rotation: 180
     }
 
     Rectangle {
         id: rect_RepeatButton
-        height: root.height/5
+        height: root.height/7
         width: height
         color: "transparent"
         anchors {
             bottom: root.bottom
             left: root.left
-            bottomMargin: root.spacing*3
-            leftMargin: root.spacing*15 + width*4
+            bottomMargin: root.spacing*4
+            leftMargin: root.spacing*20 + width*4
         }
         Image {
             id: img_RepeatButton

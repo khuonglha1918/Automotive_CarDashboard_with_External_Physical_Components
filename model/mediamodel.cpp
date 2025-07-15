@@ -1,62 +1,123 @@
 #include "mediamodel.h"
+#include <QDir>
+#include <QFileInfo>
+#include <QDebug>
+#include <QMediaMetaData>
+#include <QImage>
 
 MediaModel::MediaModel(QObject *parent)
     : QObject{parent}
-{}
-
-void playlistModel::addTrack(const QString &filePath)
 {
-    if (!filePath.isEmpty()) {
-        trackList.append(filePath);
-        if (currentTrackIndex < 0) {
-            currentTrackIndex = 0; // Set to first track if no track is currently playing
-        }
+    player = new QMediaPlayer(this);
+    playlist = new playlistModel(this);
+    this->loadMusicfromPath();
+    connect(this, &MediaModel::musicLoaded, this, &MediaModel::loadtoPlayer);
+}
+
+void MediaModel::loadMusicfromPath()
+{
+    // Load music files from the specified path
+    QDir musicDir(musicPath);
+    if (!musicDir.exists()) {
+        qWarning() << "Music directory does not exist:" << musicPath;
+        return;
     }
-    else {
-        qWarning() << "Attempted to add an empty file path to the playlist.";
+
+    QStringList filters;
+    filters << "*.mp3" << "*.wav" << "*.flac"; // Add more formats as needed
+    musicDir.setNameFilters(filters);
+
+    QStringList musicFiles = musicDir.entryList(QDir::Files);
+    for (const QString &file : musicFiles) {
+        playlist->addTrack(musicDir.filePath(file));
     }
+    emit musicLoaded(); // Emit signal after loading tracks
+    qDebug() << "Loaded" << playlist->count() << "tracks from" << musicPath;
+}
+
+QString MediaModel::currentTitle() const
+{
+    return player->metaData().value(QMediaMetaData::Title).toString();
+}
+
+QString MediaModel::currentArtist() const
+{
+    return player->metaData().value(QMediaMetaData::ContributingArtist).toString();
+}
+
+QImage MediaModel::currentAlbumArt() const
+{
+
+    return player->metaData().value(QMediaMetaData::ThumbnailImage).value<QImage>();
+}
+
+int MediaModel::currentIndex() const
+{
 
 }
 
-void playlistModel::removeTrack(int index)
+int MediaModel::duration() const
 {
-    if (index >= 0 && index < trackList.size()) {
-        trackList.removeAt(index);
-        if (currentTrackIndex >= trackList.size()) {
-            currentTrackIndex = trackList.size() - 1; // Adjust current index if it exceeds the new size
-        }
+
+}
+
+int MediaModel::position() const
+{
+
+}
+
+bool MediaModel::isPlaying() const
+{
+
+}
+
+QUrl MediaModel::albumArt() const
+{
+
+}
+
+int MediaModel::playlistCount() const
+{
+
+}
+
+void MediaModel::play()
+{
+    if (playlist->count() > 0) {
+        player->play();
+        qDebug() << "Playing track:" << currentTitle();
     } else {
-        qWarning() << "Attempted to remove a track at an invalid index:" << index;
+        qWarning() << "No tracks available to play.";
     }
+}
+
+void MediaModel::pause()
+{
+
 
 }
 
-void playlistModel::clearPlaylist()
+void MediaModel::stop()
 {
-    trackList.clear();
-    currentTrackIndex = -1; // Reset current track index
-    qDebug() << "Playlist cleared.";
 
 }
 
-QString playlistModel::trackAt(int index) const
+void MediaModel::next()
 {
-    if (index >= 0 && index < trackList.size()) {
-        return trackList.at(index);
+
+}
+
+void MediaModel::previous()
+{
+
+}
+
+void MediaModel::loadtoPlayer()
+{
+    if (playlist->count() > 0) {
+        player->setSource(QUrl::fromLocalFile(playlist->trackAt(0))); // Load the first track for now
     } else {
-        qWarning() << "Attempted to access a track at an invalid index:" << index;
-        return QString();
+        qWarning() << "No tracks available in the playlist.";
     }
-
 }
 
-qstringList playlistModel::tracks() const
-{
-    return trackList;
-
-}
-
-int playlistModel::count() const
-{
-    return trackList.size();
-}

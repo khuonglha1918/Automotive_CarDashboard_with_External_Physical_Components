@@ -6,7 +6,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Quick)
+find_package(Qt6 REQUIRED COMPONENTS Quick Multimedia)
 
 
 qt_add_executable(appinfotainment-app
@@ -36,6 +36,7 @@ qt_add_qml_module(appinfotainment-app
         SOURCES services/gpsservice.h services/gpsservice.cpp
         QML_FILES view/Component/CustomProgressBar.qml
         RESOURCES rsc.qrc
+        SOURCES model/playlistmodel.h model/playlistmodel.cpp
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
@@ -50,7 +51,7 @@ set_target_properties(appinfotainment-app PROPERTIES
 )
 
 target_link_libraries(appinfotainment-app
-    PRIVATE Qt6::Quick
+    PRIVATE Qt6::Quick Qt6::Multimedia
 )
 
 include(GNUInstallDirs)

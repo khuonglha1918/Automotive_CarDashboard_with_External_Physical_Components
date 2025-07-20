@@ -82,3 +82,4 @@ INFOTAINMENTAPP_RESEARCH/
  - Ngo Quang Loc (LocNQ11)
      - Email: LocNQ11@fpt.edu.com
  - Ho Tuan Phat
+     - Email: PhatHT23@fpt.edu.com

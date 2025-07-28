@@ -6,5 +6,9 @@
         <file>resource/previous.png</file>
         <file>resource/repeat.png</file>
         <file>resource/shuffle.png</file>
+        <file>resource/hondae.jpg</file>
+        <file>resource/hondae-removebg.png</file>
+        <file>resource/fuel1.png</file>
+        <file>resource/fuel2.png</file>
     </qresource>
 </RCC>

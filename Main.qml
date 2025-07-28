@@ -19,6 +19,11 @@ Window {
             height: 800
             color: "#35363f"
             radius: 50
+
+            HomeScreen {
+                radius: 50
+                anchors.fill: parent
+            }
         }
 
         Rectangle {

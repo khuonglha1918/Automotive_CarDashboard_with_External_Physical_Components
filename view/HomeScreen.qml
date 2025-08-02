@@ -1,18 +1,15 @@
-import QtQuick 2.15
+import QtQuick 6.8
 
 Item {
 
     id: root
-    width: 600
-    height: 800
-    property real spacing: root.height/20
+    width: parent.width
+    height: parent.height
+    property real spacing: Math.min(height, width) / 25
     property string carName: "Honda e"
     property int radius: 50
     property int batteryLevel: 65
     property bool isCharging: true
-
-
-
 
     Rectangle {
         id: rect_Background
@@ -67,8 +64,8 @@ Item {
 
     Rectangle {
         id: batteryBarBackground
-        width: root.width * 0.8
-        height: 30
+        width: parent.width * 0.8
+        height: parent.width * 0.0375 //30
         radius: 15
         color: "#4a4a4a"
         anchors.horizontalCenter: parent.horizontalCenter
@@ -104,8 +101,8 @@ Item {
 
         Rectangle {
             id: rect_ChargingStatus
-            width: 40
-            height: 40
+            width: root.height * 0.05
+            height: width
             radius: width / 2
             color: "transparent"
             anchors.top: batteryBarBackground.bottom
@@ -177,6 +174,148 @@ Item {
                 color: "#AAAAAA"
             }
         }
+    }
+
+    Rectangle {
+        id: rect_CarSpeed
+        anchors.top: row_StatusDisplay.bottom
+        anchors.topMargin: parent.height * 0.06 //50
+        anchors.left: parent.left
+        height: root.height / 3.25
+        width: height
+        color: "#17161b"
+        radius: 0
+        topRightRadius: root.radius
+        bottomRightRadius: root.radius
+
+        Column {
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.topMargin: 20
+            anchors.bottomMargin: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 30
+            spacing: root.spacing/1.08
+
+            Text {
+                text: "Speed"
+                font.pixelSize: root.height * 0.01875 //15
+                color: "white"
+                font.bold: true
+            }
+
+            Text {
+                text: "35.5"
+                font.pixelSize: root.height * 0.075 //60
+                color: "white"
+                font.bold: true
+            }
+
+            Text {
+                text: "km/h"
+                font.pixelSize: root.height * 0.01875 //15
+                color: "white"
+            }
+        }
+
+    }
+
+    Rectangle {
+        id: rect_CarStatus
+        anchors.top: row_StatusDisplay.bottom
+        anchors.topMargin: parent.height * 0.06 //50
+        anchors.left: rect_CarSpeed.right
+        height: root.height / 3.25
+        width: rect_CarSpeed.height
+        color: "transparent"
+
+        Text {
+            anchors.top: rect_CarStatus.top
+            anchors.topMargin: 20
+            id: txt_StatusTitle
+            text: "Status"
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            color: "white"
+            font.bold: true
+            font.pixelSize: root.height * 0.01875 //15
+        }
+
+        Grid {
+            columns: 4
+            spacing: 25
+            anchors.top: txt_StatusTitle.bottom
+            anchors.topMargin: 40
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+
+            Repeater {
+                model: 7
+
+                delegate: Item {
+                    width: 40
+                    height: 40
+
+                    Image {
+                        id: iconImage
+                        anchors.centerIn: parent
+                        width: 40
+                        height: 40
+                        fillMode: Image.PreserveAspectFit
+
+                        source: {
+                            switch (index) {
+                                case 0: return "qrc:/resource/hand_warning_light.png";
+                                case 1: return "qrc:/resource/abs_light.png";
+                                case 2: return "qrc:/resource/lowbeam_light.png";
+                                case 3: return "qrc:/resource/highbeamlight.png";
+                                case 4: return "qrc:/resource/seatbell_light.png";
+                                case 5: return "qrc:/resource/car-battery_light.png";
+                                case 6: return "qrc:/resource/coolant_error_light.png";
+                                default: return "";
+                            }
+                        }
+                    }
+                }
+            }
+
+        }
+
+    }
+
+    Rectangle {
+        id: rect_gear
+        anchors.top: rect_CarSpeed.bottom
+        anchors.topMargin: 20
+        anchors.horizontalCenter: parent.horizontalCenter
+        color: "#17161b"
+        radius: 20
+        height: parent.height * 0.075 // 60
+        width: parent.width - 100
+
+        Row {
+            spacing: 0
+            anchors.centerIn: parent
+
+            Repeater {
+                        model: ["N", "D", "R", "B"]  // 4 chữ cái
+
+                        delegate: Rectangle {
+                            width: rect_gear.width / 4
+                            height: rect_gear.height
+                            color: "transparent"
+
+                            Text {
+                                text: modelData
+                                anchors.centerIn: parent
+                                color: "white"
+                                font.pixelSize: 24
+                                font.bold: true
+                            }
+                        }
+            }
+        }
+
     }
 
 

@@ -10,5 +10,19 @@
         <file>resource/hondae-removebg.png</file>
         <file>resource/fuel1.png</file>
         <file>resource/fuel2.png</file>
+        <file>resource/abs.png</file>
+        <file>resource/car-battery.png</file>
+        <file>resource/coolant_error.png</file>
+        <file>resource/hand_warning.png</file>
+        <file>resource/highbeam.png</file>
+        <file>resource/lowbeam.png</file>
+        <file>resource/seatbell.png</file>
+        <file>resource/abs_light.png</file>
+        <file>resource/car-battery_light.png</file>
+        <file>resource/coolant_error_light.png</file>
+        <file>resource/hand_warning_light.png</file>
+        <file>resource/highbeamlight.png</file>
+        <file>resource/lowbeam_light.png</file>
+        <file>resource/seatbell_light.png</file>
     </qresource>
 </RCC>

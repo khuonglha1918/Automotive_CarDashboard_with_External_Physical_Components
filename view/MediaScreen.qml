@@ -4,8 +4,8 @@ import "Component"
 
 Item {
     id: root
-    width: 640
-    height: 380
+    width: parent.width
+    height: parent.height
     property real spacing: root.height/20
     property string musicname: "Music Name here!!"
     property string artistname: "Artist Name here!!"
@@ -37,12 +37,12 @@ Item {
             id: txt_MusicName
             color: "#458156"
             text: musicname
-            font.pixelSize: 22
+            font.pixelSize: root.spacing/0.86 // ~23
             elide: Text.ElideRight
 
             anchors {
                 top: rect_MusicPicute.top
-                topMargin: 15
+                topMargin: root.height * 0.04
                 left: rect_MusicPicute.right
                 leftMargin: root.spacing
                 right: parent.right
@@ -57,7 +57,7 @@ Item {
             id: txt_ArtistName
             color: "#ffffff"
             text: artistname
-            font.pixelSize: 20
+            font.pixelSize: root.spacing
             elide: Text.ElideRight
 
             anchors {
@@ -86,7 +86,7 @@ Item {
             right: root.right
             rightMargin: root.spacing*4
         }
-        height: 6
+        height: root.spacing/3
     }
 
     Text {

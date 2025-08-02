@@ -94,7 +94,7 @@ Item {
 
     Row {
         id: row_StatusDisplay
-        spacing: root.spacing*1.5
+        spacing: root.spacing*2
         anchors.top: batteryBarBackground.bottom
         anchors.topMargin: root.spacing / 2
         anchors.left: batteryBarBackground.left
@@ -123,54 +123,54 @@ Item {
 
         // === Km Remaining ===
         Column {
-            spacing: 2
+            spacing: root.spacing*0.045
 
             Text {
                 textFormat: Text.RichText
-                text: "<span style='font-size:20px;'>120</span> <span style='font-size:15px;'>km</span>"
+                text: "<span style='font-size:" + (root.height * 0.04) + "px;'>120</span> <span style='font-size:" + (root.height * 0.01875) + "px;'>km</span>"
                 color: "white"
                 font.bold: true
             }
 
             Text {
                 text: "Remaining"
-                font.pixelSize: 15
+                font.pixelSize: root.height * 0.01875
                 color: "#AAAAAA"
             }
         }
 
         // === Average Wh/km ===
         Column {
-            spacing: 2
+            spacing: root.spacing*0.045
 
             Text {
                 textFormat: Text.RichText
-                text: "<span style='font-size:20px;'>168</span> <span style='font-size:15px;'>Wh/km</span>"
+                text: "<span style='font-size:" + (root.height * 0.04) + "px;'>168</span> <span style='font-size:" + (root.height * 0.01875) + "px;'>Wh/km</span>"
                 color: "white"
                 font.bold: true
             }
 
             Text {
                 text: "Average"
-                font.pixelSize: 15
+                font.pixelSize: root.height * 0.01875
                 color: "#AAAAAA"
             }
         }
 
         // === Full Capacity ===
         Column {
-            spacing: 2
+            spacing: root.spacing*0.045
 
             Text {
                 textFormat: Text.RichText
-                text: "<span style='font-size:20px;'>35.5</span> <span style='font-size:15px;'>kWh</span>"
+                text: "<span style='font-size:" + (root.height * 0.04) + "px;'>35.5</span> <span style='font-size:" + (root.height * 0.01875) + "px;'>kWh</span>"
                 color: "white"
                 font.bold: true
             }
 
             Text {
                 text: "Full capacity"
-                font.pixelSize: 15
+                font.pixelSize: root.height * 0.01875
                 color: "#AAAAAA"
             }
         }
@@ -179,7 +179,7 @@ Item {
     Rectangle {
         id: rect_CarSpeed
         anchors.top: row_StatusDisplay.bottom
-        anchors.topMargin: parent.height * 0.06 //50
+        anchors.topMargin: parent.height * 0.0625 //50
         anchors.left: parent.left
         height: root.height / 3.25
         width: height
@@ -191,29 +191,29 @@ Item {
         Column {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            anchors.topMargin: 20
-            anchors.bottomMargin: 20
+            anchors.topMargin: root.spacing/2
+            anchors.bottomMargin: root.spacing/2
             anchors.left: parent.left
-            anchors.leftMargin: 30
-            spacing: root.spacing/1.08
+            anchors.leftMargin: root.spacing/1.5
+            spacing: root.spacing
 
             Text {
                 text: "Speed"
-                font.pixelSize: root.height * 0.01875 //15
+                font.pixelSize: root.height * 0.025 //15
                 color: "white"
                 font.bold: true
             }
 
             Text {
                 text: "35.5"
-                font.pixelSize: root.height * 0.075 //60
+                font.pixelSize: root.height * 0.1 //60
                 color: "white"
                 font.bold: true
             }
 
             Text {
                 text: "km/h"
-                font.pixelSize: root.height * 0.01875 //15
+                font.pixelSize: root.height * 0.025 //15
                 color: "white"
             }
         }
@@ -231,36 +231,36 @@ Item {
 
         Text {
             anchors.top: rect_CarStatus.top
-            anchors.topMargin: 20
+            anchors.topMargin: root.spacing/2
             id: txt_StatusTitle
             text: "Status"
             anchors.left: parent.left
-            anchors.leftMargin: 20
+            anchors.leftMargin: root.spacing/2
             color: "white"
             font.bold: true
-            font.pixelSize: root.height * 0.01875 //15
+            font.pixelSize: root.height * 0.025 //20
         }
 
         Grid {
             columns: 4
-            spacing: 25
+            spacing: root.spacing*1.5
             anchors.top: txt_StatusTitle.bottom
-            anchors.topMargin: 40
+            anchors.topMargin: root.spacing
             anchors.left: parent.left
-            anchors.leftMargin: 20
+            anchors.leftMargin: root.spacing/2
 
             Repeater {
                 model: 7
 
                 delegate: Item {
-                    width: 40
-                    height: 40
+                    width: root.spacing*2
+                    height: root.spacing*2
 
                     Image {
                         id: iconImage
                         anchors.centerIn: parent
-                        width: 40
-                        height: 40
+                        width: root.spacing*1.5
+                        height: root.spacing*1.5
                         fillMode: Image.PreserveAspectFit
 
                         source: {
@@ -286,7 +286,7 @@ Item {
     Rectangle {
         id: rect_gear
         anchors.top: rect_CarSpeed.bottom
-        anchors.topMargin: 20
+        anchors.topMargin: root.spacing
         anchors.horizontalCenter: parent.horizontalCenter
         color: "#17161b"
         radius: 20
@@ -309,7 +309,7 @@ Item {
                                 text: modelData
                                 anchors.centerIn: parent
                                 color: "white"
-                                font.pixelSize: 24
+                                font.pixelSize: root.height*0.0375
                                 font.bold: true
                             }
                         }

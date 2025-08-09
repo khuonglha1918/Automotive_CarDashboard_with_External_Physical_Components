@@ -105,9 +105,6 @@ Item {
             height: width
             radius: width / 2
             color: "transparent"
-            anchors.top: batteryBarBackground.bottom
-            anchors.topMargin: root.spacing / 2
-            anchors.left: batteryBarBackground.left
 
             Image {
                 id: img_StatusCharging

@@ -1,24 +1,39 @@
-// MusicProgressBar.qml
 import QtQuick 2.15
 import QtQuick.Controls 2.15
 
-ProgressBar {
-    id: progressBar
+Item {
+    id: root
+    width: 300
+    height: 20
 
+    signal seekRequested(int position)
 
-    height: 10
-    width: 200  // Optional, unless anchored outside
-
-    background: Rectangle {
+    Rectangle {
+        id: track
+        anchors.fill: parent
         radius: height / 2
-        color: "#555"
-        border.color: "#333"
+        color: "#e0e0e0"
     }
 
-    contentItem: Rectangle {
+    Rectangle {
+        id: progress
+        width: (mediaController.duration > 0) ? (mediaController.position / mediaController.duration) * root.width : 0
+        height: parent.height
+        color: "#2196f3"
         radius: height / 2
-        color: "#458156"
-        width: progressBar.visualPosition * progressBar.width
-        height: progressBar.height
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        onPressed: (mouse) => {
+            const newPos = (mouse.x / width) * mediaController.duration
+            mediaController.position = newPos
+        }
+        onPositionChanged: (mouse) => {
+            if (mouse.pressedButtons !== 0) {
+                const newPos = (mouse.x / width) * mediaController.duration
+                mediaController.position = newPos
+            }
+        }
     }
 }

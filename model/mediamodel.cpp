@@ -1,123 +1,58 @@
 #include "mediamodel.h"
-#include <QDir>
+#include <QRandomGenerator>
+#include <QUrl>
 #include <QFileInfo>
-#include <QDebug>
-#include <QMediaMetaData>
-#include <QImage>
 
 MediaModel::MediaModel(QObject *parent)
-    : QObject{parent}
+    : QObject(parent)
 {
-    player = new QMediaPlayer(this);
-    playlist = new playlistModel(this);
-    this->loadMusicfromPath();
-    connect(this, &MediaModel::musicLoaded, this, &MediaModel::loadtoPlayer);
+    m_songList = {
+        "qrc:/resource/Music/LuonYeuDoi-Den-8692742.mp3",
+        "qrc:/resource/Music/MuonNganGiacMo-Kha-35861436.mp3",
+        "qrc:/resource/Music/przwye8p0e.mp3",
+        "qrc:/resource/Music/ThucGiac-DaLAB-7048212.mp3",
+        "qrc:/resource/Music/TungNgayYeuEmAcoustic-buitruonglinh-16952808.mp3",
+        "qrc:/resource/Music/neulucdo.mp3",
+        "qrc:/resource/Music/AnhChangThe-PhamKy-6915970.mp3",
+        "qrc:/resource/Music/ANHVUI-PhamKy-11836366.mp3"
+    };
 }
 
-void MediaModel::loadMusicfromPath()
+int MediaModel::songCount() const
 {
-    // Load music files from the specified path
-    QDir musicDir(musicPath);
-    if (!musicDir.exists()) {
-        qWarning() << "Music directory does not exist:" << musicPath;
-        return;
-    }
-
-    QStringList filters;
-    filters << "*.mp3" << "*.wav" << "*.flac"; // Add more formats as needed
-    musicDir.setNameFilters(filters);
-
-    QStringList musicFiles = musicDir.entryList(QDir::Files);
-    for (const QString &file : musicFiles) {
-        playlist->addTrack(musicDir.filePath(file));
-    }
-    emit musicLoaded(); // Emit signal after loading tracks
-    qDebug() << "Loaded" << playlist->count() << "tracks from" << musicPath;
-}
-
-QString MediaModel::currentTitle() const
-{
-    return player->metaData().value(QMediaMetaData::Title).toString();
-}
-
-QString MediaModel::currentArtist() const
-{
-    return player->metaData().value(QMediaMetaData::ContributingArtist).toString();
-}
-
-QImage MediaModel::currentAlbumArt() const
-{
-
-    return player->metaData().value(QMediaMetaData::ThumbnailImage).value<QImage>();
-}
-
-int MediaModel::currentIndex() const
-{
-
-}
-
-int MediaModel::duration() const
-{
-
-}
-
-int MediaModel::position() const
-{
-
-}
-
-bool MediaModel::isPlaying() const
-{
-
-}
-
-QUrl MediaModel::albumArt() const
-{
-
-}
-
-int MediaModel::playlistCount() const
-{
-
-}
-
-void MediaModel::play()
-{
-    if (playlist->count() > 0) {
-        player->play();
-        qDebug() << "Playing track:" << currentTitle();
-    } else {
-        qWarning() << "No tracks available to play.";
-    }
-}
-
-void MediaModel::pause()
-{
-
-
-}
-
-void MediaModel::stop()
-{
-
+    return m_songList.size();
 }
 
 void MediaModel::next()
 {
-
+    if (m_isShuffling)
+        m_currentIndex = QRandomGenerator::global()->bounded(m_songList.size());
+    else
+        m_currentIndex = (m_currentIndex + 1) % m_songList.size();
 }
 
 void MediaModel::previous()
 {
-
+    m_currentIndex = (m_currentIndex - 1 + m_songList.size()) % m_songList.size();
 }
 
-void MediaModel::loadtoPlayer()
+void MediaModel::shuffle()
 {
-    if (playlist->count() > 0) {
-        player->setSource(QUrl::fromLocalFile(playlist->trackAt(0))); // Load the first track for now
-    } else {
-        qWarning() << "No tracks available in the playlist.";
+    m_isShuffling = !m_isShuffling;
+}
+
+void MediaModel::repeat(QMediaPlayer *player)
+{
+    m_isRepeating = !m_isRepeating;
+    if (player) {
+        player->setLoops(m_isRepeating ? QMediaPlayer::Infinite : 1);
     }
 }
 
+void MediaModel::loadToPlayer(QMediaPlayer *player)
+{
+    if (!player || m_songList.isEmpty()) return;
+
+    QUrl songUrl(m_songList[m_currentIndex]);
+    player->setSource(songUrl);
+}

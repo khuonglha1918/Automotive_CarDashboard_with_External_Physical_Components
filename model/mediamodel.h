@@ -2,45 +2,31 @@
 #define MEDIAMODEL_H
 
 #include <QObject>
+#include <QVector>
+#include <QString>
 #include <QMediaPlayer>
-#include "playlistmodel.h"
+#include <QStringList>
+
 class MediaModel : public QObject
 {
     Q_OBJECT
+
 public:
     explicit MediaModel(QObject *parent = nullptr);
-    void loadMusicfromPath();
-    QString currentTitle() const;
-    QString currentArtist() const;
-    QImage currentAlbumArt() const;
-    int currentIndex() const;
-    int duration() const;           // In milliseconds
-    int position() const;          // In milliseconds
-    bool isPlaying() const;
-    QUrl albumArt() const;
-    int playlistCount() const;
 
-
-    //control functions
-    void play();
-    void pause();
-    void stop();
+    int songCount() const;
+    QString currentSong() const;
     void next();
     void previous();
+    void shuffle();
+    void repeat(QMediaPlayer *player);
+    void loadToPlayer(QMediaPlayer *player);
 
 private:
-    QMediaPlayer *player; // Media player instance
-    QString const musicPath = "../resource/Music";
-    playlistModel *playlist;
-
-private slots:
-    void loadtoPlayer();
-
-signals:
-    void musicLoaded();
-
-
-
+    QStringList  m_songList;
+    int m_currentIndex = 0;
+    bool m_isShuffling = false;
+    bool m_isRepeating = false;
 };
 
 #endif // MEDIAMODEL_H

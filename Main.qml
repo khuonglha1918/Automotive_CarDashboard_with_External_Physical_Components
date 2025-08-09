@@ -1,4 +1,5 @@
 import QtQuick
+import QtMultimedia
 import "view"
 Window {
     id: root

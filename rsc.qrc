@@ -24,5 +24,14 @@
         <file>resource/highbeamlight.png</file>
         <file>resource/lowbeam_light.png</file>
         <file>resource/seatbell_light.png</file>
+        <file>resource/Music/LuonYeuDoi-Den-8692742.mp3</file>
+        <file>resource/Music/MuonNganGiacMo-Kha-35861436.mp3</file>
+        <file>resource/Music/przwye8p0e.mp3</file>
+        <file>resource/Music/ThucGiac-DaLAB-7048212.mp3</file>
+        <file>resource/Music/TungNgayYeuEmAcoustic-buitruonglinh-16952808.mp3</file>
+        <file>resource/default_album.png</file>
+        <file>resource/Music/neulucdo.mp3</file>
+        <file>resource/Music/AnhChangThe-PhamKy-6915970.mp3</file>
+        <file>resource/Music/ANHVUI-PhamKy-11836366.mp3</file>
     </qresource>
 </RCC>

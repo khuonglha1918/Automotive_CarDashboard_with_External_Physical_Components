@@ -1,16 +1,31 @@
 import QtQuick 6.8
 
+/**
+ * EV Dashboard Home Screen
+ * 
+ * This component displays a comprehensive electric vehicle dashboard with real-time data.
+ * It shows vehicle status including speed, battery level, driving information, gear position,
+ * and various warning/status indicators.
+ * 
+ * Data is provided by the evDashboard controller (EVDashboardController) which simulates
+ * realistic vehicle behavior with changing values over time.
+ */
 Item {
 
     id: root
     width: parent.width
     height: parent.height
+    
+    // Layout properties
     property real spacing: Math.min(height, width) / 25
+    
+    // Default values (used as fallback if controller is not available)
     property string carName: "Honda e"
     property int radius: 50
-    property int batteryLevel: 65
-    property bool isCharging: true
 
+    // ===========================
+    // BACKGROUND
+    // ===========================
     Rectangle {
         id: rect_Background
         anchors.fill: parent
@@ -18,6 +33,10 @@ Item {
         radius: root.radius
     }
 
+    // ===========================
+    // CAR IMAGE SECTION
+    // Displays the vehicle image at the top of the dashboard
+    // ===========================
     Rectangle {
         id: rect_CarImage
         height: root.height / 3.5
@@ -42,6 +61,10 @@ Item {
 
     }
 
+    // ===========================
+    // CAR NAME LABEL
+    // Shows the vehicle model name below the car image
+    // ===========================
     Rectangle {
         id: rect_CarName
         height: root.height / 20
@@ -62,36 +85,60 @@ Item {
         }
     }
 
+    // ===========================
+    // BATTERY LEVEL BAR
+    // Visual indicator showing current battery percentage
+    // Color changes based on battery level:
+    // - Red (#ff8a80): < 20% (critical)
+    // - Yellow (#fff176): 20-49% (low)
+    // - Green (#66ffa6): >= 50% (normal)
+    // ===========================
     Rectangle {
         id: batteryBarBackground
         width: parent.width * 0.8
-        height: parent.width * 0.0375 //30
+        height: parent.width * 0.0375 // 30px equivalent
         radius: 15
         color: "#4a4a4a"
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: rect_CarName.bottom
         anchors.topMargin: root.spacing / 2
 
+        // Battery fill - width changes based on battery level
         Rectangle {
             id: batteryBarFill
             height: parent.height
-            width: parent.width * batteryLevel / 100
+            // Dynamic width based on battery percentage from controller
+            width: parent.width * evDashboard.batteryLevel / 100
             radius: 15
-            color: batteryLevel < 20 ? "#ff8a80" : (batteryLevel < 50 ? "#fff176" : "#66ffa6")
+            // Dynamic color based on battery level
+            color: evDashboard.batteryLevel < 20 ? "#ff8a80" : 
+                   (evDashboard.batteryLevel < 50 ? "#fff176" : "#66ffa6")
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
+            
+            // Smooth animation when battery level changes
+            Behavior on width {
+                NumberAnimation { duration: 300; easing.type: Easing.InOutQuad }
+            }
         }
 
+        // Battery percentage text overlay
         Text {
-            text: batteryLevel + "%"
+            text: evDashboard.batteryLevel + "%"
             anchors.centerIn: parent
             color: "white"
             font.bold: true
         }
     }
 
-
-
+    // ===========================
+    // DRIVING INFORMATION ROW
+    // Displays key driving metrics in a horizontal layout:
+    // 1. Charging status icon
+    // 2. Remaining range (km)
+    // 3. Average consumption (Wh/km)
+    // 4. Full battery capacity (kWh)
+    // ===========================
     Row {
         id: row_StatusDisplay
         spacing: root.spacing*2
@@ -99,6 +146,7 @@ Item {
         anchors.topMargin: root.spacing / 2
         anchors.left: batteryBarBackground.left
 
+        // Charging/Fuel status icon
         Rectangle {
             id: rect_ChargingStatus
             width: root.height * 0.05
@@ -109,7 +157,8 @@ Item {
             Image {
                 id: img_StatusCharging
                 anchors.centerIn: parent.Center
-                source: isCharging ? "qrc:/resource/fuel1.png" : "qrc:/resource/fuel2.png"
+                // Icon changes based on charging status from controller
+                source: evDashboard.isCharging ? "qrc:/resource/fuel1.png" : "qrc:/resource/fuel2.png"
                 fillMode: Image.PreserveAspectFit
                 width: parent.width
                 height: parent.height
@@ -117,14 +166,16 @@ Item {
             }
         }
 
-
-        // === Km Remaining ===
+        // Remaining range display
         Column {
             spacing: root.spacing*0.045
 
             Text {
                 textFormat: Text.RichText
-                text: "<span style='font-size:" + (root.height * 0.04) + "px;'>120</span> <span style='font-size:" + (root.height * 0.01875) + "px;'>km</span>"
+                // Dynamic value from controller
+                text: "<span style='font-size:" + (root.height * 0.04) + "px;'>" + 
+                      Math.round(evDashboard.remainingRange) + 
+                      "</span> <span style='font-size:" + (root.height * 0.01875) + "px;'>km</span>"
                 color: "white"
                 font.bold: true
             }
@@ -136,13 +187,16 @@ Item {
             }
         }
 
-        // === Average Wh/km ===
+        // Average consumption display
         Column {
             spacing: root.spacing*0.045
 
             Text {
                 textFormat: Text.RichText
-                text: "<span style='font-size:" + (root.height * 0.04) + "px;'>168</span> <span style='font-size:" + (root.height * 0.01875) + "px;'>Wh/km</span>"
+                // Dynamic value from controller
+                text: "<span style='font-size:" + (root.height * 0.04) + "px;'>" + 
+                      Math.round(evDashboard.averageConsumption) + 
+                      "</span> <span style='font-size:" + (root.height * 0.01875) + "px;'>Wh/km</span>"
                 color: "white"
                 font.bold: true
             }
@@ -154,13 +208,16 @@ Item {
             }
         }
 
-        // === Full Capacity ===
+        // Full battery capacity display
         Column {
             spacing: root.spacing*0.045
 
             Text {
                 textFormat: Text.RichText
-                text: "<span style='font-size:" + (root.height * 0.04) + "px;'>35.5</span> <span style='font-size:" + (root.height * 0.01875) + "px;'>kWh</span>"
+                // Dynamic value from controller (fixed capacity in this case)
+                text: "<span style='font-size:" + (root.height * 0.04) + "px;'>" + 
+                      evDashboard.fullCapacity.toFixed(1) + 
+                      "</span> <span style='font-size:" + (root.height * 0.01875) + "px;'>kWh</span>"
                 color: "white"
                 font.bold: true
             }
@@ -173,10 +230,15 @@ Item {
         }
     }
 
+    // ===========================
+    // SPEED DISPLAY PANEL
+    // Large, prominent display of current vehicle speed
+    // Positioned on the left side in a rounded rectangle
+    // ===========================
     Rectangle {
         id: rect_CarSpeed
         anchors.top: row_StatusDisplay.bottom
-        anchors.topMargin: parent.height * 0.0625 //50
+        anchors.topMargin: parent.height * 0.0625 // 50px equivalent
         anchors.left: parent.left
         height: root.height / 3.25
         width: height
@@ -196,31 +258,50 @@ Item {
 
             Text {
                 text: "Speed"
-                font.pixelSize: root.height * 0.025 //15
+                font.pixelSize: root.height * 0.025
                 color: "white"
                 font.bold: true
             }
 
+            // Large speed number - updates from controller
             Text {
-                text: "35.5"
-                font.pixelSize: root.height * 0.1 //60
+                text: evDashboard.currentSpeed.toFixed(1)
+                font.pixelSize: root.height * 0.1
                 color: "white"
                 font.bold: true
+                
+                // Smooth animation when speed changes
+                Behavior on text {
+                    NumberAnimation { duration: 200 }
+                }
             }
 
             Text {
                 text: "km/h"
-                font.pixelSize: root.height * 0.025 //15
+                font.pixelSize: root.height * 0.025
                 color: "white"
             }
         }
 
     }
 
+    // ===========================
+    // STATUS INDICATORS PANEL
+    // Grid of warning lights and status icons
+    // Each icon represents a different vehicle system:
+    // - Handbrake warning
+    // - ABS system
+    // - Low beam lights
+    // - High beam lights
+    // - Seatbelt warning
+    // - Battery system
+    // - Coolant temperature
+    // Icons are shown/hidden based on controller state
+    // ===========================
     Rectangle {
         id: rect_CarStatus
         anchors.top: row_StatusDisplay.bottom
-        anchors.topMargin: parent.height * 0.06 //50
+        anchors.topMargin: parent.height * 0.06
         anchors.left: rect_CarSpeed.right
         height: root.height / 3.25
         width: rect_CarSpeed.height
@@ -235,9 +316,10 @@ Item {
             anchors.leftMargin: root.spacing/2
             color: "white"
             font.bold: true
-            font.pixelSize: root.height * 0.025 //20
+            font.pixelSize: root.height * 0.025
         }
 
+        // Grid layout for status icons (4 columns)
         Grid {
             columns: 4
             spacing: root.spacing*1.5
@@ -246,6 +328,7 @@ Item {
             anchors.left: parent.left
             anchors.leftMargin: root.spacing/2
 
+            // Status icon repeater - creates 7 status indicators
             Repeater {
                 model: 7
 
@@ -260,6 +343,7 @@ Item {
                         height: root.spacing*1.5
                         fillMode: Image.PreserveAspectFit
 
+                        // Map each index to corresponding icon
                         source: {
                             switch (index) {
                                 case 0: return "qrc:/resource/hand_warning_light.png";
@@ -272,6 +356,27 @@ Item {
                                 default: return "";
                             }
                         }
+                        
+                        // Control visibility and opacity based on controller state
+                        visible: {
+                            switch (index) {
+                                case 0: return evDashboard.handbrakeWarning;
+                                case 1: return evDashboard.absWarning;
+                                case 2: return evDashboard.lowBeamOn;
+                                case 3: return evDashboard.highBeamOn;
+                                case 4: return evDashboard.seatbeltWarning;
+                                case 5: return evDashboard.batteryWarning;
+                                case 6: return evDashboard.coolantWarning;
+                                default: return false;
+                            }
+                        }
+                        
+                        // Fade effect when visibility changes
+                        opacity: visible ? 1.0 : 0.3
+                        
+                        Behavior on opacity {
+                            NumberAnimation { duration: 300 }
+                        }
                     }
                 }
             }
@@ -280,6 +385,12 @@ Item {
 
     }
 
+    // ===========================
+    // GEAR SELECTOR DISPLAY
+    // Shows available gears (N, D, R, B) with current gear highlighted
+    // N = Neutral, D = Drive, R = Reverse, B = Brake/Low gear
+    // Current gear from controller is highlighted with a colored background
+    // ===========================
     Rectangle {
         id: rect_gear
         anchors.top: rect_CarSpeed.bottom
@@ -287,29 +398,37 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         color: "#17161b"
         radius: 20
-        height: parent.height * 0.075 // 60
+        height: parent.height * 0.075
         width: parent.width - 100
 
         Row {
             spacing: 0
             anchors.centerIn: parent
 
+            // Create gear selector buttons
             Repeater {
-                        model: ["N", "D", "R", "B"]  // 4 chữ cái
+                model: ["N", "D", "R", "B"]
 
-                        delegate: Rectangle {
-                            width: rect_gear.width / 4
-                            height: rect_gear.height
-                            color: "transparent"
+                delegate: Rectangle {
+                    width: rect_gear.width / 4
+                    height: rect_gear.height
+                    // Highlight current gear with green background
+                    color: (modelData === evDashboard.currentGear) ? "#4CAF50" : "transparent"
+                    radius: 10
+                    
+                    // Smooth color transition when gear changes
+                    Behavior on color {
+                        ColorAnimation { duration: 300 }
+                    }
 
-                            Text {
-                                text: modelData
-                                anchors.centerIn: parent
-                                color: "white"
-                                font.pixelSize: root.height*0.0375
-                                font.bold: true
-                            }
-                        }
+                    Text {
+                        text: modelData
+                        anchors.centerIn: parent
+                        color: "white"
+                        font.pixelSize: root.height*0.0375
+                        font.bold: true
+                    }
+                }
             }
         }
 

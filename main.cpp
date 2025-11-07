@@ -3,6 +3,7 @@
 #include <QQmlContext>
 #include <QtCore/qstringliteral.h>
 #include "mediacontroller.h"
+#include "evdashboardcontroller.h"
 
 int main(int argc, char *argv[])
 {
@@ -12,6 +13,10 @@ int main(int argc, char *argv[])
     // Register MediaController to QML
     MediaController mediaController;
     engine.rootContext()->setContextProperty("mediaController", &mediaController);
+
+    // Register EVDashboardController to QML
+    EVDashboardController evDashboardController;
+    engine.rootContext()->setContextProperty("evDashboard", &evDashboardController);
 
     // Define QML entry point URL
     const QUrl url(QStringLiteral("qrc:/infotainment-app/Main.qml"));

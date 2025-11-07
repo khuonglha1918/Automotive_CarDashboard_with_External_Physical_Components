@@ -8,7 +8,7 @@
  * Sets up initial vehicle state:
  * - Speed: 0 km/h (vehicle stopped)
  * - Battery: 65% charged
- * - Gear: Park (P)
+ * - Gear: Neutral (N)
  * - Various status indicators in safe/off state
  * 
  * Starts a timer that updates the simulated data every 500ms for realistic animations
@@ -22,7 +22,7 @@ EVDashboardController::EVDashboardController(QObject *parent)
     , m_remainingRange(120.0)
     , m_averageConsumption(168.0)
     , m_fullCapacity(35.5)
-    , m_currentGear("P")
+    , m_currentGear("N")
     , m_handbrakeWarning(true)
     , m_absWarning(false)
     , m_lowBeamOn(false)
@@ -48,7 +48,7 @@ EVDashboardController::EVDashboardController(QObject *parent)
  * This method implements a simple simulation that cycles through different driving scenarios:
  * 
  * Steps 0-20: Vehicle starting up and accelerating
- * - Gear changes from P -> D
+ * - Gear changes from N -> D
  * - Speed gradually increases
  * - Battery starts discharging
  * - Handbrake warning clears
@@ -58,11 +58,12 @@ EVDashboardController::EVDashboardController(QObject *parent)
  * - Speed varies around 60 km/h
  * - Battery slowly discharges
  * - Range decreases
+ * - May use B (brake mode) for regenerative braking
  * 
- * Steps 40-60: Slowing down and parking
+ * Steps 40-60: Slowing down and stopping
  * - Speed decreases to 0
- * - Gear changes to P
- * - Charging begins
+ * - Gear changes through B -> N
+ * - Charging begins when stopped
  * - Some warnings may activate
  * 
  * Steps 60+: Reset cycle
@@ -104,15 +105,19 @@ void EVDashboardController::updateSimulatedData()
     
     // === GEAR SIMULATION ===
     // Automatically shift gears based on speed and driving state
+    // N = Neutral (stopped), D = Drive (moving forward), 
+    // R = Reverse (not used in this simulation), B = Brake/regenerative mode
     QString newGear = m_currentGear;
     
     if (m_currentSpeed == 0 && m_simulationStep > 50) {
-        newGear = "P"; // Park when stopped at end of cycle
+        newGear = "N"; // Neutral when stopped at end of cycle
     } else if (m_currentSpeed == 0 && m_simulationStep < 10) {
-        newGear = "P"; // Park at start
-    } else if (m_currentSpeed > 0 && m_simulationStep < 45) {
-        newGear = "D"; // Drive when moving forward
-    } else if (m_simulationStep >= 45 && m_simulationStep < 50 && m_currentSpeed < 5) {
+        newGear = "N"; // Neutral at start
+    } else if (m_currentSpeed > 0 && m_simulationStep < 40) {
+        newGear = "D"; // Drive when moving forward in acceleration/cruising phase
+    } else if (m_simulationStep >= 40 && m_currentSpeed > 10) {
+        newGear = "B"; // Brake/regenerative mode when slowing down
+    } else if (m_currentSpeed <= 10 && m_currentSpeed > 0) {
         newGear = "N"; // Neutral when almost stopped
     }
     
@@ -122,21 +127,25 @@ void EVDashboardController::updateSimulatedData()
     }
     
     // === BATTERY SIMULATION ===
-    // Battery drains when driving, charges when parked
+    // Battery drains when driving, charges when stopped in neutral
     if (m_currentSpeed > 0) {
         // Discharge battery while driving (slower discharge at lower speeds)
-        if (m_simulationStep % 4 == 0 && m_batteryLevel > 0) {
+        // In B (brake) mode, simulate regenerative braking with slower discharge
+        int dischargeRate = (m_currentGear == "B") ? 6 : 4; // B mode discharges slower
+        if (m_simulationStep % dischargeRate == 0 && m_batteryLevel > 0) {
             m_batteryLevel--;
             emit batteryLevelChanged();
         }
         m_isCharging = false;
-    } else if (m_currentGear == "P" && m_simulationStep > 50) {
-        // Charge battery when parked
+    } else if (m_currentGear == "N" && m_simulationStep > 50) {
+        // Charge battery when stopped in neutral
         if (m_batteryLevel < 100) {
             m_batteryLevel++;
             emit batteryLevelChanged();
         }
         m_isCharging = true;
+    } else {
+        m_isCharging = false;
     }
     
     emit isChargingChanged();
@@ -161,8 +170,8 @@ void EVDashboardController::updateSimulatedData()
     emit averageConsumptionChanged();
     
     // === STATUS INDICATORS SIMULATION ===
-    // Handbrake warning: ON when parked, OFF when driving
-    bool newHandbrake = (m_currentGear == "P");
+    // Handbrake warning: ON when stopped in Neutral, OFF when driving
+    bool newHandbrake = (m_currentGear == "N" && m_currentSpeed == 0);
     if (newHandbrake != m_handbrakeWarning) {
         m_handbrakeWarning = newHandbrake;
         emit handbrakeWarningChanged();

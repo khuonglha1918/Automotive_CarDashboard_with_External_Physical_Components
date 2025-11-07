@@ -12,7 +12,7 @@
  * - Current speed and acceleration
  * - Battery level and charging status
  * - Driving range, consumption, and capacity
- * - Gear selection (N, D, R, P)
+ * - Gear selection (N, D, R, B)
  * - Various status indicators (lights, AC, seatbelt, battery warning, etc.)
  */
 class EVDashboardController : public QObject
@@ -106,7 +106,7 @@ private:
     double m_remainingRange;         // Remaining range in km
     double m_averageConsumption;     // Average consumption in Wh/km
     double m_fullCapacity;           // Full battery capacity in kWh
-    QString m_currentGear;           // Current gear: "N", "D", "R", or "P"
+    QString m_currentGear;           // Current gear: "N", "D", "R", or "B"
     
     // Status indicator states
     bool m_handbrakeWarning;         // Handbrake engaged warning

@@ -269,11 +269,6 @@ Item {
                 font.pixelSize: root.height * 0.1
                 color: "white"
                 font.bold: true
-                
-                // Smooth animation when speed changes
-                Behavior on text {
-                    NumberAnimation { duration: 200 }
-                }
             }
 
             Text {

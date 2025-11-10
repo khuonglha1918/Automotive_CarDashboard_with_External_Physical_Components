@@ -1,4 +1,5 @@
 import QtQuick 6.8
+import Qt5Compat.GraphicalEffects
 
 /**
  * EV Dashboard Home Screen
@@ -335,6 +336,17 @@ Item {
                     width: root.spacing*2
                     height: root.spacing*2
 
+                    Rectangle {
+                        id: highlightCircle
+                        anchors.centerIn: parent
+                        width: root.spacing*2.5
+                        height: root.spacing*2.5
+                        radius: width/2
+                        color: index === 2? "#1a37e666" : "transparent"
+                        border.color: index === 2? "#37e666" : "transparent"
+                        border.width: 3
+                    }
+
                     Image {
                         id: iconImage
                         anchors.centerIn: parent
@@ -382,9 +394,7 @@ Item {
                     }
                 }
             }
-
         }
-
     }
 
     // ===========================
@@ -433,8 +443,5 @@ Item {
                 }
             }
         }
-
     }
-
-
 }

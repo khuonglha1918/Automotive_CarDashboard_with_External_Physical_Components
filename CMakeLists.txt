@@ -14,6 +14,7 @@ qt_add_executable(appinfotainment-app
     controller/mediacontroller.cpp
     controller/navigationcontroller.cpp
     controller/climatecontroller.cpp
+    controller/evdashboardcontroller.cpp
     model/mediamodel.cpp
     model/navigationmodel.cpp
     model/climatemodel.cpp
@@ -41,6 +42,7 @@ qt_add_qml_module(appinfotainment-app
         controller/mediacontroller.h
         controller/navigationcontroller.h
         controller/climatecontroller.h
+        controller/evdashboardcontroller.h
         model/mediamodel.h
         model/navigationmodel.h
         model/climatemodel.h

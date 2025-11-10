@@ -38,6 +38,8 @@ Item {
                 anchors.fill: parent
                 fillMode: Image.PreserveAspectCrop
                 source: mediaController.albumArt
+                smooth: true
+                mipmap: true
 
                 layer.enabled: true
                 layer.smooth: true
@@ -159,6 +161,9 @@ Item {
             id: img_ShuffleButton
             anchors.fill: parent
             source: "qrc:/resource/shuffle.png"
+            smooth: true
+            mipmap: true
+            antialiasing: true
         }
         MouseArea {
             anchors.fill: parent
@@ -185,6 +190,9 @@ Item {
             id: img_PreviousButton
             anchors.fill: parent
             source: "qrc:/resource/next.png"
+            smooth: true
+            mipmap: true
+            antialiasing: true
         }
         rotation: 180
         MouseArea {
@@ -208,6 +216,9 @@ Item {
             id: img_PausePlayButton
             anchors.fill: parent
             source: mediaController.isPlaying ? "qrc:/resource/pause.png" : "qrc:/resource/play.png"
+            smooth: true
+            mipmap: true
+            antialiasing: true
         }
 
         MouseArea {
@@ -231,6 +242,9 @@ Item {
             id: img_nextButton
             anchors.fill: parent
             source: "qrc:/resource/next.png"
+            smooth: true
+            mipmap: true
+            antialiasing: true
         }
 
         MouseArea {
@@ -264,6 +278,9 @@ Item {
             id: img_RepeatButton
             anchors.fill: parent
             source: "qrc:/resource/repeat.png"
+            smooth: true
+            mipmap: true
+            antialiasing: true
         }
         MouseArea {
             anchors.fill: parent

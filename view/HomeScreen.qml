@@ -54,6 +54,8 @@ Item {
             source: "qrc:/resource/hondae-removebg.png"
             fillMode: Image.PreserveAspectFit
             smooth: true
+            mipmap: true
+            antialiasing: true
             width: parent.width * 2
             height: parent.height * 2
             clip: true
@@ -163,6 +165,8 @@ Item {
                 width: parent.width
                 height: parent.height
                 smooth: true
+                mipmap: true
+                antialiasing: true
             }
         }
 
@@ -337,6 +341,9 @@ Item {
                         width: root.spacing*1.5
                         height: root.spacing*1.5
                         fillMode: Image.PreserveAspectFit
+                        smooth: true
+                        mipmap: true
+                        antialiasing: true
 
                         // Map each index to corresponding icon
                         source: {

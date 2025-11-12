@@ -113,9 +113,8 @@ Item {
             // Dynamic width based on battery percentage from controller
             width: parent.width * evDashboard.batteryLevel / 100
             radius: 15
-            // Dynamic color based on battery level
-            color: evDashboard.batteryLevel < 20 ? "#ff8a80" : 
-                   (evDashboard.batteryLevel < 50 ? "#fff176" : "#66ffa6")
+            // Color determined by C++ logic based on battery level
+            color: evDashboard.batteryFill
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
             

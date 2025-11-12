@@ -19,6 +19,7 @@ EVDashboardController::EVDashboardController(QObject *parent)
     , m_currentSpeed(0.0)
     , m_batteryLevel(65)
     , m_isCharging(false)
+    , m_batteryFill("#66ffa6")
     , m_remainingRange(120.0)
     , m_averageConsumption(168.0)
     , m_fullCapacity(35.5)
@@ -149,6 +150,26 @@ void EVDashboardController::updateSimulatedData()
     }
     
     emit isChargingChanged();
+    
+    // === BATTERY FILL COLOR UPDATE ===
+    // Update battery bar fill color based on battery level
+    // Critical: < 20% -> Red (#ff8a80)
+    // Low: 20-49% -> Yellow (#fff176)
+    // Normal: >= 50% -> Green (#66ffa6)
+    QString newBatteryFill;
+    if (m_batteryLevel < 20) {
+        newBatteryFill = "#ff8a80";  // Red for critical battery
+    } else if (m_batteryLevel < 50) {
+        newBatteryFill = "#fff176";  // Yellow for low battery
+    } else {
+        newBatteryFill = "#66ffa6";  // Green for normal battery
+    }
+    
+    // Only emit signal if color actually changed
+    if (newBatteryFill != m_batteryFill) {
+        m_batteryFill = newBatteryFill;
+        emit batteryFillChanged();
+    }
     
     // === DRIVING RANGE SIMULATION ===
     // Calculate remaining range based on battery level and average consumption

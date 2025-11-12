@@ -25,6 +25,7 @@ class EVDashboardController : public QObject
     // Battery properties
     Q_PROPERTY(int batteryLevel READ batteryLevel NOTIFY batteryLevelChanged)
     Q_PROPERTY(bool isCharging READ isCharging NOTIFY isChargingChanged)
+    Q_PROPERTY(QString batteryFill READ batteryFill NOTIFY batteryFillChanged FINAL)
     
     // Driving information properties
     Q_PROPERTY(double remainingRange READ remainingRange NOTIFY remainingRangeChanged)
@@ -50,6 +51,7 @@ public:
     double currentSpeed() const { return m_currentSpeed; }
     int batteryLevel() const { return m_batteryLevel; }
     bool isCharging() const { return m_isCharging; }
+    QString batteryFill() const { return m_batteryFill; }
     double remainingRange() const { return m_remainingRange; }
     double averageConsumption() const { return m_averageConsumption; }
     double fullCapacity() const { return m_fullCapacity; }
@@ -69,6 +71,7 @@ signals:
     void currentSpeedChanged();
     void batteryLevelChanged();
     void isChargingChanged();
+    void batteryFillChanged();
     void remainingRangeChanged();
     void averageConsumptionChanged();
     void fullCapacityChanged();
@@ -103,6 +106,7 @@ private:
     double m_currentSpeed;           // Current speed in km/h
     int m_batteryLevel;              // Battery percentage (0-100)
     bool m_isCharging;               // Charging status
+    QString m_batteryFill;           // Battery bar fill color based on level
     double m_remainingRange;         // Remaining range in km
     double m_averageConsumption;     // Average consumption in Wh/km
     double m_fullCapacity;           // Full battery capacity in kWh

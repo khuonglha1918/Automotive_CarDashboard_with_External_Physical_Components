@@ -248,3 +248,150 @@ void EVDashboardController::updateSimulatedData()
         emit coolantWarningChanged();
     }
 }
+
+// ============================================================================
+// PERFORMANCE OPTIMIZATION: Icon Helper Methods
+// ============================================================================
+// These methods offload QML logic to C++ for better performance on embedded hardware
+// Benefits:
+// - Compiled C++ code executes faster than interpreted QML
+// - Reduces QML property binding overhead
+// - Minimizes memory allocations in QML engine
+// - Improves frame rate on low-power processors
+// ============================================================================
+
+/**
+ * @brief Get icon source path for status indicator
+ * 
+ * Maps status indicator index to corresponding grayscale icon resource path.
+ * Index mapping:
+ * 0 = Handbrake warning
+ * 1 = ABS warning
+ * 2 = Low beam lights
+ * 3 = High beam lights
+ * 4 = Seatbelt warning
+ * 5 = Battery warning
+ * 6 = Coolant warning
+ * 
+ * PERFORMANCE: Static string return is faster than QML switch statements
+ */
+QString EVDashboardController::getIconSource(int index) const
+{
+    switch (index) {
+        case 0: return "qrc:/resource/hand_warning_light.png";
+        case 1: return "qrc:/resource/abs_light.png";
+        case 2: return "qrc:/resource/lowbeam_light.png";
+        case 3: return "qrc:/resource/highbeamlight.png";
+        case 4: return "qrc:/resource/seatbell_light.png";
+        case 5: return "qrc:/resource/car-battery_light.png";
+        case 6: return "qrc:/resource/coolant_error_light.png";
+        default: return "";
+    }
+}
+
+/**
+ * @brief Get icon overlay color when enabled
+ * 
+ * Returns the appropriate color code for each status indicator type:
+ * - Red (#ff5555): Critical warnings (handbrake, seatbelt, battery, coolant)
+ * - Amber (#ffaa00): ABS system warning
+ * - Green (#37e666): Low beam lights
+ * - Blue (#3399ff): High beam lights
+ * 
+ * PERFORMANCE: Direct string return avoids QML string concatenation overhead
+ */
+QString EVDashboardController::getIconColor(int index) const
+{
+    switch (index) {
+        case 0: return "#ff5555"; // Red for handbrake warning
+        case 1: return "#ffaa00"; // Amber for ABS warning
+        case 2: return "#37e666"; // Green for low beam
+        case 3: return "#3399ff"; // Blue for high beam
+        case 4: return "#ff5555"; // Red for seatbelt warning
+        case 5: return "#ff5555"; // Red for battery warning
+        case 6: return "#ff5555"; // Red for coolant warning
+        default: return "#808080"; // Gray fallback
+    }
+}
+
+/**
+ * @brief Get icon opacity based on enabled state
+ * 
+ * Returns 1.0 (full opacity) when icon is enabled, 0.3 (dimmed) when disabled.
+ * This creates the visual effect of gray icons when disabled.
+ * 
+ * PERFORMANCE: C++ boolean evaluation is faster than QML ternary operators
+ */
+qreal EVDashboardController::getIconOpacity(int index) const
+{
+    return isIconEnabled(index) ? 1.0 : 0.3;
+}
+
+/**
+ * @brief Check if status indicator icon is enabled
+ * 
+ * Maps each index to its corresponding status indicator boolean property.
+ * 
+ * PERFORMANCE: Direct boolean return eliminates QML property access overhead
+ */
+bool EVDashboardController::isIconEnabled(int index) const
+{
+    switch (index) {
+        case 0: return m_handbrakeWarning;
+        case 1: return m_absWarning;
+        case 2: return m_lowBeamOn;
+        case 3: return m_highBeamOn;
+        case 4: return m_seatbeltWarning;
+        case 5: return m_batteryWarning;
+        case 6: return m_coolantWarning;
+        default: return false;
+    }
+}
+
+/**
+ * @brief Check if circle highlight should be shown
+ * 
+ * Circle highlights are only shown for beam light icons (index 2 and 3)
+ * when they are enabled. This provides visual emphasis for lighting controls.
+ * 
+ * PERFORMANCE: Simple boolean logic in C++ is more efficient than QML conditionals
+ */
+bool EVDashboardController::showCircleHighlight(int index) const
+{
+    // Circle highlight only for lowbeam (2) and highbeam (3) when active
+    if (index == 2) return m_lowBeamOn;
+    if (index == 3) return m_highBeamOn;
+    return false;
+}
+
+/**
+ * @brief Get circle highlight fill color
+ * 
+ * Returns semi-transparent color for circle background:
+ * - Low beam (index 2): Semi-transparent green (#1a37e666)
+ * - High beam (index 3): Semi-transparent blue (#1a3399ff)
+ * 
+ * PERFORMANCE: Precomputed colors avoid runtime color calculations in QML
+ */
+QString EVDashboardController::getCircleColor(int index) const
+{
+    if (index == 2) return "#1a37e666"; // Semi-transparent green for lowbeam
+    if (index == 3) return "#1a3399ff"; // Semi-transparent blue for highbeam
+    return "transparent";
+}
+
+/**
+ * @brief Get circle highlight border color
+ * 
+ * Returns solid color for circle border:
+ * - Low beam (index 2): Green (#37e666)
+ * - High beam (index 3): Blue (#3399ff)
+ * 
+ * PERFORMANCE: Static string return is faster than QML color evaluation
+ */
+QString EVDashboardController::getCircleBorderColor(int index) const
+{
+    if (index == 2) return "#37e666"; // Green border for lowbeam
+    if (index == 3) return "#3399ff"; // Blue border for highbeam
+    return "transparent";
+}

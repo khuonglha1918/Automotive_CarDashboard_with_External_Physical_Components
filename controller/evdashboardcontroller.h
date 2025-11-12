@@ -65,6 +65,73 @@ public:
     bool seatbeltWarning() const { return m_seatbeltWarning; }
     bool batteryWarning() const { return m_batteryWarning; }
     bool coolantWarning() const { return m_coolantWarning; }
+    
+    // PERFORMANCE OPTIMIZATION: QML logic offloaded to C++
+    // These Q_INVOKABLE methods reduce QML processing overhead on embedded hardware
+    // by performing all icon-related calculations in compiled C++ code
+    
+    /**
+     * @brief Get icon source path for a specific status indicator index
+     * @param index Status indicator index (0-6)
+     * @return QString Icon resource path
+     * 
+     * OPTIMIZATION: Precomputed paths avoid QML switch statements
+     */
+    Q_INVOKABLE QString getIconSource(int index) const;
+    
+    /**
+     * @brief Get icon color for a specific status indicator when enabled
+     * @param index Status indicator index (0-6)
+     * @return QString Color code (hex format)
+     * 
+     * OPTIMIZATION: Precomputed colors reduce QML property evaluation overhead
+     */
+    Q_INVOKABLE QString getIconColor(int index) const;
+    
+    /**
+     * @brief Get icon opacity for a specific status indicator
+     * @param index Status indicator index (0-6)
+     * @return qreal Opacity value (0.3 for disabled, 1.0 for enabled)
+     * 
+     * OPTIMIZATION: Direct C++ calculation is faster than QML ternary operations
+     */
+    Q_INVOKABLE qreal getIconOpacity(int index) const;
+    
+    /**
+     * @brief Check if icon is enabled/visible for a specific status indicator
+     * @param index Status indicator index (0-6)
+     * @return bool True if icon should be visible/enabled
+     * 
+     * OPTIMIZATION: Boolean lookup in C++ is more efficient than QML switch
+     */
+    Q_INVOKABLE bool isIconEnabled(int index) const;
+    
+    /**
+     * @brief Check if circle highlight should be shown for a specific icon
+     * @param index Status indicator index (0-6)
+     * @return bool True if circle highlight should be visible
+     * 
+     * OPTIMIZATION: Reduces QML conditional logic for embedded performance
+     */
+    Q_INVOKABLE bool showCircleHighlight(int index) const;
+    
+    /**
+     * @brief Get circle highlight color for a specific icon
+     * @param index Status indicator index (0-6)
+     * @return QString Circle fill color (semi-transparent hex format)
+     * 
+     * OPTIMIZATION: Precomputed colors for circle highlights
+     */
+    Q_INVOKABLE QString getCircleColor(int index) const;
+    
+    /**
+     * @brief Get circle highlight border color for a specific icon
+     * @param index Status indicator index (0-6)
+     * @return QString Circle border color (hex format)
+     * 
+     * OPTIMIZATION: Precomputed border colors eliminate QML calculations
+     */
+    Q_INVOKABLE QString getCircleBorderColor(int index) const;
 
 signals:
     // Signals emitted when properties change

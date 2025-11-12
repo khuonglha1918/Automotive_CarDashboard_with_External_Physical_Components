@@ -342,30 +342,17 @@ Item {
                     height: root.spacing*2
 
                     // Circle highlight - shown for light icons (lowbeam, highbeam) when enabled
-                    // Optimized: Only renders when needed to save GPU cycles
+                    // PERFORMANCE: Logic offloaded to C++ for better embedded performance
                     Rectangle {
                         id: highlightCircle
                         anchors.centerIn: parent
                         width: root.spacing*2.5
                         height: root.spacing*2.5
                         radius: width/2
-                        // Show circle for lowbeam (index 2) and highbeam (index 3) when active
-                        visible: {
-                            if (index === 2) return evDashboard.lowBeamOn;
-                            if (index === 3) return evDashboard.highBeamOn;
-                            return false;
-                        }
-                        // Color varies by icon type
-                        color: {
-                            if (index === 2) return "#1a37e666"; // Semi-transparent green for lowbeam
-                            if (index === 3) return "#1a3399ff"; // Semi-transparent blue for highbeam
-                            return "transparent";
-                        }
-                        border.color: {
-                            if (index === 2) return "#37e666"; // Green border for lowbeam
-                            if (index === 3) return "#3399ff"; // Blue border for highbeam
-                            return "transparent";
-                        }
+                        // OPTIMIZATION: C++ method call is faster than QML conditional logic
+                        visible: evDashboard.showCircleHighlight(index)
+                        color: evDashboard.getCircleColor(index)
+                        border.color: evDashboard.getCircleBorderColor(index)
                         border.width: 3
                         
                         // Smooth fade in/out for embedded performance
@@ -376,6 +363,7 @@ Item {
 
                     // Base grayscale icon image
                     // PERFORMANCE: Using grayscale base reduces memory footprint
+                    // OPTIMIZATION: All logic offloaded to C++ for better embedded performance
                     Image {
                         id: iconImage
                         anchors.centerIn: parent
@@ -388,39 +376,16 @@ Item {
                         // OPTIMIZATION: Cache images to reduce load time
                         cache: true
 
-                        // Map each index to corresponding grayscale icon
-                        // Using _light suffix for grayscale versions
-                        source: {
-                            switch (index) {
-                                case 0: return "qrc:/resource/hand_warning_light.png";
-                                case 1: return "qrc:/resource/abs_light.png";
-                                case 2: return "qrc:/resource/lowbeam_light.png";
-                                case 3: return "qrc:/resource/highbeamlight.png";
-                                case 4: return "qrc:/resource/seatbell_light.png";
-                                case 5: return "qrc:/resource/car-battery_light.png";
-                                case 6: return "qrc:/resource/coolant_error_light.png";
-                                default: return "";
-                            }
-                        }
+                        // OPTIMIZATION: Icon source determined by C++ method (faster than QML switch)
+                        source: evDashboard.getIconSource(index)
                         
                         // Control visibility based on controller state
                         // OPTIMIZATION: Always render but control opacity to avoid layout recalculations
                         visible: true
                         
-                        // Gray when disabled, colored when enabled
-                        // PERFORMANCE: Opacity changes are GPU-accelerated
-                        opacity: {
-                            switch (index) {
-                                case 0: return evDashboard.handbrakeWarning ? 1.0 : 0.3;
-                                case 1: return evDashboard.absWarning ? 1.0 : 0.3;
-                                case 2: return evDashboard.lowBeamOn ? 1.0 : 0.3;
-                                case 3: return evDashboard.highBeamOn ? 1.0 : 0.3;
-                                case 4: return evDashboard.seatbeltWarning ? 1.0 : 0.3;
-                                case 5: return evDashboard.batteryWarning ? 1.0 : 0.3;
-                                case 6: return evDashboard.coolantWarning ? 1.0 : 0.3;
-                                default: return 0.3;
-                            }
-                        }
+                        // OPTIMIZATION: Opacity calculated in C++ (faster than QML ternary)
+                        // Gray when disabled (0.3), colored when enabled (1.0)
+                        opacity: evDashboard.getIconOpacity(index)
                         
                         // Smooth opacity transition - optimized for embedded
                         Behavior on opacity {
@@ -431,39 +396,15 @@ Item {
                     // Color overlay applied to icon when enabled
                     // OPTIMIZATION: ColorOverlay is more efficient than multiple colored icon files
                     // Memory savings: 1 grayscale image + overlay vs 7+ colored images
+                    // PERFORMANCE: All logic offloaded to C++ for better embedded performance
                     ColorOverlay {
                         anchors.fill: iconImage
                         source: iconImage
-                        // PERFORMANCE: Only process overlay when icon is enabled
-                        visible: {
-                            switch (index) {
-                                case 0: return evDashboard.handbrakeWarning;
-                                case 1: return evDashboard.absWarning;
-                                case 2: return evDashboard.lowBeamOn;
-                                case 3: return evDashboard.highBeamOn;
-                                case 4: return evDashboard.seatbeltWarning;
-                                case 5: return evDashboard.batteryWarning;
-                                case 6: return evDashboard.coolantWarning;
-                                default: return false;
-                            }
-                        }
-                        // Color mapping for each icon type when enabled
-                        // Red: Critical warnings (handbrake, seatbelt, battery, coolant)
-                        // Amber: ABS warning
-                        // Green: Low beam lights
-                        // Blue: High beam lights
-                        color: {
-                            switch (index) {
-                                case 0: return "#ff5555"; // Red for handbrake warning
-                                case 1: return "#ffaa00"; // Amber for ABS warning
-                                case 2: return "#37e666"; // Green for low beam
-                                case 3: return "#3399ff"; // Blue for high beam
-                                case 4: return "#ff5555"; // Red for seatbelt warning
-                                case 5: return "#ff5555"; // Red for battery warning
-                                case 6: return "#ff5555"; // Red for coolant warning
-                                default: return "#808080"; // Gray fallback
-                            }
-                        }
+                        // OPTIMIZATION: C++ method call is faster than QML switch statement
+                        visible: evDashboard.isIconEnabled(index)
+                        // OPTIMIZATION: Color determined by C++ method (precomputed)
+                        // Red: Critical warnings, Amber: ABS, Green: Low beam, Blue: High beam
+                        color: evDashboard.getIconColor(index)
                         // OPTIMIZATION: Cached for better performance on low-power hardware
                         cached: true
                         

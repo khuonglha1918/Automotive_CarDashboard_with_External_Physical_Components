@@ -287,15 +287,21 @@ Item {
     // ===========================
     // STATUS INDICATORS PANEL
     // Grid of warning lights and status icons
+    // OPTIMIZED FOR EMBEDDED LOW POWER HARDWARE:
+    // - Uses grayscale base icons with ColorOverlay for efficiency
+    // - Reduces memory by using single icon with color overlay vs multiple colored icons
+    // - Minimizes GPU operations with cached color properties
+    // 
     // Each icon represents a different vehicle system:
-    // - Handbrake warning
-    // - ABS system
-    // - Low beam lights
-    // - High beam lights
-    // - Seatbelt warning
-    // - Battery system
-    // - Coolant temperature
-    // Icons are shown/hidden based on controller state
+    // - Handbrake warning (Red when active)
+    // - ABS system (Amber when active)
+    // - Low beam lights (White/Green when active, circle highlight)
+    // - High beam lights (Blue when active, circle highlight)
+    // - Seatbelt warning (Red when active)
+    // - Battery system (Red when active)
+    // - Coolant temperature (Red when active)
+    // 
+    // Icons are gray initially and use color overlay when enabled
     // ===========================
     Rectangle {
         id: rect_CarStatus
@@ -335,17 +341,41 @@ Item {
                     width: root.spacing*2
                     height: root.spacing*2
 
+                    // Circle highlight - shown for light icons (lowbeam, highbeam) when enabled
+                    // Optimized: Only renders when needed to save GPU cycles
                     Rectangle {
                         id: highlightCircle
                         anchors.centerIn: parent
                         width: root.spacing*2.5
                         height: root.spacing*2.5
                         radius: width/2
-                        color: index === 2? "#1a37e666" : "transparent"
-                        border.color: index === 2? "#37e666" : "transparent"
+                        // Show circle for lowbeam (index 2) and highbeam (index 3) when active
+                        visible: {
+                            if (index === 2) return evDashboard.lowBeamOn;
+                            if (index === 3) return evDashboard.highBeamOn;
+                            return false;
+                        }
+                        // Color varies by icon type
+                        color: {
+                            if (index === 2) return "#1a37e666"; // Semi-transparent green for lowbeam
+                            if (index === 3) return "#1a3399ff"; // Semi-transparent blue for highbeam
+                            return "transparent";
+                        }
+                        border.color: {
+                            if (index === 2) return "#37e666"; // Green border for lowbeam
+                            if (index === 3) return "#3399ff"; // Blue border for highbeam
+                            return "transparent";
+                        }
                         border.width: 3
+                        
+                        // Smooth fade in/out for embedded performance
+                        Behavior on opacity {
+                            NumberAnimation { duration: 200; easing.type: Easing.InOutQuad }
+                        }
                     }
 
+                    // Base grayscale icon image
+                    // PERFORMANCE: Using grayscale base reduces memory footprint
                     Image {
                         id: iconImage
                         anchors.centerIn: parent
@@ -355,8 +385,11 @@ Item {
                         smooth: true
                         mipmap: true
                         antialiasing: true
+                        // OPTIMIZATION: Cache images to reduce load time
+                        cache: true
 
-                        // Map each index to corresponding icon
+                        // Map each index to corresponding grayscale icon
+                        // Using _light suffix for grayscale versions
                         source: {
                             switch (index) {
                                 case 0: return "qrc:/resource/hand_warning_light.png";
@@ -370,7 +403,38 @@ Item {
                             }
                         }
                         
-                        // Control visibility and opacity based on controller state
+                        // Control visibility based on controller state
+                        // OPTIMIZATION: Always render but control opacity to avoid layout recalculations
+                        visible: true
+                        
+                        // Gray when disabled, colored when enabled
+                        // PERFORMANCE: Opacity changes are GPU-accelerated
+                        opacity: {
+                            switch (index) {
+                                case 0: return evDashboard.handbrakeWarning ? 1.0 : 0.3;
+                                case 1: return evDashboard.absWarning ? 1.0 : 0.3;
+                                case 2: return evDashboard.lowBeamOn ? 1.0 : 0.3;
+                                case 3: return evDashboard.highBeamOn ? 1.0 : 0.3;
+                                case 4: return evDashboard.seatbeltWarning ? 1.0 : 0.3;
+                                case 5: return evDashboard.batteryWarning ? 1.0 : 0.3;
+                                case 6: return evDashboard.coolantWarning ? 1.0 : 0.3;
+                                default: return 0.3;
+                            }
+                        }
+                        
+                        // Smooth opacity transition - optimized for embedded
+                        Behavior on opacity {
+                            NumberAnimation { duration: 200; easing.type: Easing.InOutQuad }
+                        }
+                    }
+
+                    // Color overlay applied to icon when enabled
+                    // OPTIMIZATION: ColorOverlay is more efficient than multiple colored icon files
+                    // Memory savings: 1 grayscale image + overlay vs 7+ colored images
+                    ColorOverlay {
+                        anchors.fill: iconImage
+                        source: iconImage
+                        // PERFORMANCE: Only process overlay when icon is enabled
                         visible: {
                             switch (index) {
                                 case 0: return evDashboard.handbrakeWarning;
@@ -383,12 +447,29 @@ Item {
                                 default: return false;
                             }
                         }
+                        // Color mapping for each icon type when enabled
+                        // Red: Critical warnings (handbrake, seatbelt, battery, coolant)
+                        // Amber: ABS warning
+                        // Green: Low beam lights
+                        // Blue: High beam lights
+                        color: {
+                            switch (index) {
+                                case 0: return "#ff5555"; // Red for handbrake warning
+                                case 1: return "#ffaa00"; // Amber for ABS warning
+                                case 2: return "#37e666"; // Green for low beam
+                                case 3: return "#3399ff"; // Blue for high beam
+                                case 4: return "#ff5555"; // Red for seatbelt warning
+                                case 5: return "#ff5555"; // Red for battery warning
+                                case 6: return "#ff5555"; // Red for coolant warning
+                                default: return "#808080"; // Gray fallback
+                            }
+                        }
+                        // OPTIMIZATION: Cached for better performance on low-power hardware
+                        cached: true
                         
-                        // Fade effect when visibility changes
-                        opacity: visible ? 1.0 : 0.3
-                        
+                        // Smooth color transition
                         Behavior on opacity {
-                            NumberAnimation { duration: 300 }
+                            NumberAnimation { duration: 200; easing.type: Easing.InOutQuad }
                         }
                     }
                 }

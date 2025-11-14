@@ -6,7 +6,6 @@
         <file>resource/previous.png</file>
         <file>resource/repeat.png</file>
         <file>resource/shuffle.png</file>
-        <file>resource/hondae.jpg</file>
         <file>resource/hondae-removebg.png</file>
         <file>resource/fuel1.png</file>
         <file>resource/fuel2.png</file>
@@ -33,5 +32,7 @@
         <file>resource/Music/neulucdo.mp3</file>
         <file>resource/Music/AnhChangThe-PhamKy-6915970.mp3</file>
         <file>resource/Music/ANHVUI-PhamKy-11836366.mp3</file>
+        <file>../hondae.mp4</file>
+        <file>resource/hondae.mp4</file>
     </qresource>
 </RCC>

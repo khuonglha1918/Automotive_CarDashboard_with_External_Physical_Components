@@ -1,13 +1,14 @@
 import QtQuick 6.8
+import QtMultimedia
 import Qt5Compat.GraphicalEffects
 
 /**
  * EV Dashboard Home Screen
- * 
+ *
  * This component displays a comprehensive electric vehicle dashboard with real-time data.
  * It shows vehicle status including speed, battery level, driving information, gear position,
  * and various warning/status indicators.
- * 
+ *
  * Data is provided by the evDashboard controller (EVDashboardController) which simulates
  * realistic vehicle behavior with changing values over time.
  */
@@ -16,10 +17,10 @@ Item {
     id: root
     width: parent.width
     height: parent.height
-    
+
     // Layout properties
     property real spacing: Math.min(height, width) / 25
-    
+
     // Default values (used as fallback if controller is not available)
     property string carName: "Honda e"
     property int radius: 50
@@ -35,8 +36,8 @@ Item {
     }
 
     // ===========================
-    // CAR IMAGE SECTION
-    // Displays the vehicle image at the top of the dashboard
+    // CAR VIDEO SECTION
+    // Displays the vehicle video at the top of the dashboard
     // ===========================
     Rectangle {
         id: rect_CarImage
@@ -49,19 +50,32 @@ Item {
             right: root.right
         }
 
-        Image {
-            id: img_CarImage
+        // Video player
+        Video {
+            id: videoPlayer
             anchors.centerIn: parent
-            source: "qrc:/resource/hondae-removebg.png"
-            fillMode: Image.PreserveAspectFit
-            smooth: true
-            mipmap: true
-            antialiasing: true
-            width: parent.width * 2
-            height: parent.height * 2
-            clip: true
-        }
+            width: parent.width * 0.9
+            height: parent.height * 0.9
+            source: "qrc:/resource/hondae.mp4"
 
+            // Video settings
+            autoPlay: true
+            loops: MediaPlayer.Infinite  // Loop forever
+            fillMode: VideoOutput.PreserveAspectFit
+            muted: true  // Tắt tiếng
+
+            // Tùy chọn: Play/Pause khi click
+            MouseArea {
+                anchors.fill: parent
+                onClicked: {
+                    if (videoPlayer.playbackState === MediaPlayer.PlayingState) {
+                        videoPlayer.pause()
+                    } else {
+                        videoPlayer.play()
+                    }
+                }
+            }
+        }
     }
 
     // ===========================
@@ -117,7 +131,7 @@ Item {
             color: evDashboard.batteryFill
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
-            
+
             // Smooth animation when battery level changes
             Behavior on width {
                 NumberAnimation { duration: 300; easing.type: Easing.InOutQuad }
@@ -177,8 +191,8 @@ Item {
             Text {
                 textFormat: Text.RichText
                 // Dynamic value from controller
-                text: "<span style='font-size:" + (root.height * 0.04) + "px;'>" + 
-                      Math.round(evDashboard.remainingRange) + 
+                text: "<span style='font-size:" + (root.height * 0.04) + "px;'>" +
+                      Math.round(evDashboard.remainingRange) +
                       "</span> <span style='font-size:" + (root.height * 0.01875) + "px;'>km</span>"
                 color: "white"
                 font.bold: true
@@ -198,8 +212,8 @@ Item {
             Text {
                 textFormat: Text.RichText
                 // Dynamic value from controller
-                text: "<span style='font-size:" + (root.height * 0.04) + "px;'>" + 
-                      Math.round(evDashboard.averageConsumption) + 
+                text: "<span style='font-size:" + (root.height * 0.04) + "px;'>" +
+                      Math.round(evDashboard.averageConsumption) +
                       "</span> <span style='font-size:" + (root.height * 0.01875) + "px;'>Wh/km</span>"
                 color: "white"
                 font.bold: true
@@ -219,8 +233,8 @@ Item {
             Text {
                 textFormat: Text.RichText
                 // Dynamic value from controller (fixed capacity in this case)
-                text: "<span style='font-size:" + (root.height * 0.04) + "px;'>" + 
-                      evDashboard.fullCapacity.toFixed(1) + 
+                text: "<span style='font-size:" + (root.height * 0.04) + "px;'>" +
+                      evDashboard.fullCapacity.toFixed(1) +
                       "</span> <span style='font-size:" + (root.height * 0.01875) + "px;'>kWh</span>"
                 color: "white"
                 font.bold: true
@@ -291,7 +305,7 @@ Item {
     // - Uses grayscale base icons with ColorOverlay for efficiency
     // - Reduces memory by using single icon with color overlay vs multiple colored icons
     // - Minimizes GPU operations with cached color properties
-    // 
+    //
     // Each icon represents a different vehicle system:
     // - Handbrake warning (Red when active)
     // - ABS system (Amber when active)
@@ -300,7 +314,7 @@ Item {
     // - Seatbelt warning (Red when active)
     // - Battery system (Red when active)
     // - Coolant temperature (Red when active)
-    // 
+    //
     // Icons are gray initially and use color overlay when enabled
     // ===========================
     Rectangle {
@@ -342,20 +356,22 @@ Item {
                     height: root.spacing*2
 
                     // Circle highlight - shown for light icons (lowbeam, highbeam) when enabled
-                    // PERFORMANCE: Logic offloaded to C++ for better embedded performance
+                    // FIXED: Changed logic to check index correctly
                     Rectangle {
                         id: highlightCircle
                         anchors.centerIn: parent
                         width: root.spacing*2.5
                         height: root.spacing*2.5
                         radius: width/2
-                        // OPTIMIZATION: C++ method call is faster than QML conditional logic
-                        visible: evDashboard.showCircleHighlight(index)
-                        color: evDashboard.getCircleColor(index)
-                        border.color: evDashboard.getCircleBorderColor(index)
+                        // FIXED: Only show for lowbeam (index 2) and highbeam (index 3)
+                        visible: (index === 2 && evDashboard.lowBeamOn) ||
+                                (index === 3 && evDashboard.highBeamOn)
+                        // Green for lowbeam, blue for highbeam
+                        color: index === 2 ? "#1a37e666" : "#1a4da6ff"
+                        border.color: index === 2 ? "#37e666" : "#4da6ff"
                         border.width: 3
-                        
-                        // Smooth fade in/out for embedded performance
+
+                        // Smooth fade in/out
                         Behavior on opacity {
                             NumberAnimation { duration: 200; easing.type: Easing.InOutQuad }
                         }
@@ -363,7 +379,6 @@ Item {
 
                     // Base grayscale icon image
                     // PERFORMANCE: Using grayscale base reduces memory footprint
-                    // OPTIMIZATION: All logic offloaded to C++ for better embedded performance
                     Image {
                         id: iconImage
                         anchors.centerIn: parent
@@ -373,21 +388,40 @@ Item {
                         smooth: true
                         mipmap: true
                         antialiasing: true
-                        // OPTIMIZATION: Cache images to reduce load time
                         cache: true
 
-                        // OPTIMIZATION: Icon source determined by C++ method (faster than QML switch)
-                        source: evDashboard.getIconSource(index)
-                        
-                        // Control visibility based on controller state
-                        // OPTIMIZATION: Always render but control opacity to avoid layout recalculations
+                        // Map each index to corresponding grayscale icon
+                        source: {
+                            switch (index) {
+                                case 0: return "qrc:/resource/hand_warning.png";
+                                case 1: return "qrc:/resource/abs_light.png";
+                                case 2: return "qrc:/resource/lowbeam.png";
+                                case 3: return "qrc:/resource/highbeam.png";
+                                case 4: return "qrc:/resource/seatbell.png";
+                                case 5: return "qrc:/resource/car-battery.png";
+                                case 6: return "qrc:/resource/coolant_error.png";
+                                default: return "";
+                            }
+                        }
+
+                        // Always visible but with varying opacity
                         visible: true
-                        
-                        // OPTIMIZATION: Opacity calculated in C++ (faster than QML ternary)
-                        // Gray when disabled (0.3), colored when enabled (1.0)
-                        opacity: evDashboard.getIconOpacity(index)
-                        
-                        // Smooth opacity transition - optimized for embedded
+
+                        // Gray when disabled (0.3), full when enabled (1.0)
+                        opacity: {
+                            switch (index) {
+                                case 0: return evDashboard.handbrakeWarning ? 1.0 : 0.3;
+                                case 1: return evDashboard.absWarning ? 1.0 : 0.3;
+                                case 2: return evDashboard.lowBeamOn ? 1.0 : 0.3;
+                                case 3: return evDashboard.highBeamOn ? 1.0 : 0.3;
+                                case 4: return evDashboard.seatbeltWarning ? 1.0 : 0.3;
+                                case 5: return evDashboard.batteryWarning ? 1.0 : 0.3;
+                                case 6: return evDashboard.coolantWarning ? 1.0 : 0.3;
+                                default: return 0.3;
+                            }
+                        }
+
+                        // Smooth opacity transition
                         Behavior on opacity {
                             NumberAnimation { duration: 200; easing.type: Easing.InOutQuad }
                         }
@@ -395,19 +429,39 @@ Item {
 
                     // Color overlay applied to icon when enabled
                     // OPTIMIZATION: ColorOverlay is more efficient than multiple colored icon files
-                    // Memory savings: 1 grayscale image + overlay vs 7+ colored images
-                    // PERFORMANCE: All logic offloaded to C++ for better embedded performance
                     ColorOverlay {
                         anchors.fill: iconImage
                         source: iconImage
-                        // OPTIMIZATION: C++ method call is faster than QML switch statement
-                        visible: evDashboard.isIconEnabled(index)
-                        // OPTIMIZATION: Color determined by C++ method (precomputed)
-                        // Red: Critical warnings, Amber: ABS, Green: Low beam, Blue: High beam
-                        color: evDashboard.getIconColor(index)
-                        // OPTIMIZATION: Cached for better performance on low-power hardware
+                        // Only visible when icon is enabled
+                        visible: {
+                            switch (index) {
+                                case 0: return evDashboard.handbrakeWarning;
+                                case 1: return evDashboard.absWarning;
+                                case 2: return evDashboard.lowBeamOn;
+                                case 3: return evDashboard.highBeamOn;
+                                case 4: return evDashboard.seatbeltWarning;
+                                case 5: return evDashboard.batteryWarning;
+                                case 6: return evDashboard.coolantWarning;
+                                default: return false;
+                            }
+                        }
+                        // Color mapping:
+                        // Red (#ff4444): handbrake, seatbelt, battery, coolant (critical warnings)
+                        // Amber (#ffaa00): ABS system
+                        // Green (#37e666): Low beam lights
+                        // Blue (#4da6ff): High beam lights
+                        color: {
+                            switch (index) {
+                                case 0: return "#ff4444";  // Handbrake - Red
+                                case 1: return "#ffaa00";  // ABS - Amber
+                                case 4: return "#ff4444";  // Seatbelt - Red
+                                case 5: return "#ff4444";  // Battery - Red
+                                case 6: return "#ff4444";  // Coolant - Red
+                                default: return "#ffffff";
+                            }
+                        }
                         cached: true
-                        
+
                         // Smooth color transition
                         Behavior on opacity {
                             NumberAnimation { duration: 200; easing.type: Easing.InOutQuad }
@@ -448,7 +502,7 @@ Item {
                     // Highlight current gear with green background
                     color: (modelData === evDashboard.currentGear) ? "#4CAF50" : "transparent"
                     radius: 10
-                    
+
                     // Smooth color transition when gear changes
                     Behavior on color {
                         ColorAnimation { duration: 300 }

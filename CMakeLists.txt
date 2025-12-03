@@ -6,7 +6,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Quick Multimedia Quick3D)
+find_package(Qt6 REQUIRED COMPONENTS Quick Multimedia Quick3D SerialPort)
 
 qt_add_executable(appinfotainment-app
     main.cpp
@@ -15,6 +15,7 @@ qt_add_executable(appinfotainment-app
     controller/navigationcontroller.cpp
     controller/climatecontroller.cpp
     controller/evdashboardcontroller.cpp
+    controller/serialcontroller.cpp
     model/mediamodel.cpp
     model/navigationmodel.cpp
     model/climatemodel.cpp
@@ -43,6 +44,7 @@ qt_add_qml_module(appinfotainment-app
         controller/navigationcontroller.h
         controller/climatecontroller.h
         controller/evdashboardcontroller.h
+        controller/serialcontroller.h
         model/mediamodel.h
         model/navigationmodel.h
         model/climatemodel.h
@@ -63,7 +65,7 @@ set_target_properties(appinfotainment-app PROPERTIES
 
 # ==== Link library ====
 target_link_libraries(appinfotainment-app
-    PRIVATE Qt6::Quick Qt6::Multimedia
+    PRIVATE Qt6::Quick Qt6::Multimedia Qt6::SerialPort
 )
 
 # ==== Link directory ====

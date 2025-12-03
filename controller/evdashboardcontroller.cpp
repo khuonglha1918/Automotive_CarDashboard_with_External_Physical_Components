@@ -28,7 +28,7 @@ EVDashboardController::EVDashboardController(QObject *parent)
     , m_absWarning(false)
     , m_lowBeamOn(false)
     , m_highBeamOn(false)
-    , m_seatbeltWarning(true)
+    , m_seatbeltWarning(false)
     , m_batteryWarning(false)
     , m_coolantWarning(false)
     , m_targetSpeed(0.0)
@@ -108,24 +108,24 @@ void EVDashboardController::updateSimulatedData()
     // Automatically shift gears based on speed and driving state
     // N = Neutral (stopped), D = Drive (moving forward), 
     // R = Reverse (not used in this simulation), B = Brake/regenerative mode
-    QString newGear = m_currentGear;
+    // QString newGear = m_currentGear;
     
-    if (m_currentSpeed == 0 && m_simulationStep > 50) {
-        newGear = "N"; // Neutral when stopped at end of cycle
-    } else if (m_currentSpeed == 0 && m_simulationStep < 10) {
-        newGear = "N"; // Neutral at start
-    } else if (m_currentSpeed > 0 && m_simulationStep < 40) {
-        newGear = "D"; // Drive when moving forward in acceleration/cruising phase
-    } else if (m_simulationStep >= 40 && m_currentSpeed > 10) {
-        newGear = "B"; // Brake/regenerative mode when slowing down
-    } else if (m_currentSpeed <= 10 && m_currentSpeed > 0) {
-        newGear = "N"; // Neutral when almost stopped
-    }
+    // if (m_currentSpeed == 0 && m_simulationStep > 50) {
+    //     newGear = "N"; // Neutral when stopped at end of cycle
+    // } else if (m_currentSpeed == 0 && m_simulationStep < 10) {
+    //     newGear = "N"; // Neutral at start
+    // } else if (m_currentSpeed > 0 && m_simulationStep < 40) {
+    //     newGear = "D"; // Drive when moving forward in acceleration/cruising phase
+    // } else if (m_simulationStep >= 40 && m_currentSpeed > 10) {
+    //     newGear = "B"; // Brake/regenerative mode when slowing down
+    // } else if (m_currentSpeed <= 10 && m_currentSpeed > 0) {
+    //     newGear = "N"; // Neutral when almost stopped
+    // }
     
-    if (newGear != m_currentGear) {
-        m_currentGear = newGear;
-        emit currentGearChanged();
-    }
+    // if (newGear != m_currentGear) {
+    //     m_currentGear = newGear;
+    //     emit currentGearChanged();
+    // }
     
     // === BATTERY SIMULATION ===
     // Battery drains when driving, charges when stopped in neutral
@@ -199,27 +199,27 @@ void EVDashboardController::updateSimulatedData()
     }
     
     // Seatbelt warning: ON at start, OFF after a few seconds
-    if (m_simulationStep == 5 && m_seatbeltWarning) {
-        m_seatbeltWarning = false;
-        emit seatbeltWarningChanged();
-    } else if (m_simulationStep == 0) {
-        m_seatbeltWarning = true;
-        emit seatbeltWarningChanged();
-    }
+    // if (m_simulationStep == 5 && m_seatbeltWarning) {
+    //     m_seatbeltWarning = false;
+    //     emit seatbeltWarningChanged();
+    // } else if (m_simulationStep == 0) {
+    //     m_seatbeltWarning = true;
+    //     emit seatbeltWarningChanged();
+    // }
     
     // Low beam lights: ON when driving, OFF when parked
-    bool newLowBeam = (m_currentSpeed > 0);
-    if (newLowBeam != m_lowBeamOn) {
-        m_lowBeamOn = newLowBeam;
-        emit lowBeamOnChanged();
-    }
+    // bool newLowBeam = (m_currentSpeed > 0);
+    // if (newLowBeam != m_lowBeamOn) {
+    //     m_lowBeamOn = newLowBeam;
+    //     emit lowBeamOnChanged();
+    // }
     
     // High beam lights: ON at high speeds (simulating highway driving)
-    bool newHighBeam = (m_currentSpeed > 70);
-    if (newHighBeam != m_highBeamOn) {
-        m_highBeamOn = newHighBeam;
-        emit highBeamOnChanged();
-    }
+    // bool newHighBeam = (m_currentSpeed > 70);
+    // if (newHighBeam != m_highBeamOn) {
+    //     m_highBeamOn = newHighBeam;
+    //     emit highBeamOnChanged();
+    // }
     
     // Battery warning: ON when battery is critically low (< 15%)
     bool newBatteryWarning = (m_batteryLevel < 15);
@@ -243,10 +243,10 @@ void EVDashboardController::updateSimulatedData()
     }
     
     // Coolant warning: Randomly activate (rare event simulation)
-    if (m_simulationStep % 100 == 50) {
-        m_coolantWarning = !m_coolantWarning;
-        emit coolantWarningChanged();
-    }
+    // if (m_simulationStep % 100 == 50) {
+    //     m_coolantWarning = !m_coolantWarning;
+    //     emit coolantWarningChanged();
+    // }
 }
 
 // ============================================================================
@@ -306,7 +306,7 @@ QString EVDashboardController::getIconColor(int index) const
         case 0: return "#ff5555"; // Red for handbrake warning
         case 1: return "#ffaa00"; // Amber for ABS warning
         case 2: return "#37e666"; // Green for low beam
-        case 3: return "#3399ff"; // Blue for high beam
+        case 3: return "#37e666";
         case 4: return "#ff5555"; // Red for seatbelt warning
         case 5: return "#ff5555"; // Red for battery warning
         case 6: return "#ff5555"; // Red for coolant warning
@@ -376,7 +376,7 @@ bool EVDashboardController::showCircleHighlight(int index) const
 QString EVDashboardController::getCircleColor(int index) const
 {
     if (index == 2) return "#1a37e666"; // Semi-transparent green for lowbeam
-    if (index == 3) return "#1a3399ff"; // Semi-transparent blue for highbeam
+    if (index == 3) return "#1a37e666";
     return "transparent";
 }
 
@@ -392,6 +392,65 @@ QString EVDashboardController::getCircleColor(int index) const
 QString EVDashboardController::getCircleBorderColor(int index) const
 {
     if (index == 2) return "#37e666"; // Green border for lowbeam
-    if (index == 3) return "#3399ff"; // Blue border for highbeam
+    if (index == 3) return "#37e666";
     return "transparent";
+}
+
+void EVDashboardController::setSeatbeltWarning(bool warning) {
+    updateSeatbeltWarning(warning);
+}
+
+void EVDashboardController::setLowBeamOn(bool isOn)
+{
+    updateLowBeam(isOn);
+}
+
+void EVDashboardController::setHighBeamOn(bool isOn)
+{
+    updateHighBeam(isOn);
+}
+
+void EVDashboardController::setCoolantWarning(bool isError)
+{
+    updateCoolantError(isError);
+}
+
+void EVDashboardController::setCurrentGear(const QString &gear)
+{
+    updateCurrentGear(gear);
+}
+
+void EVDashboardController::updateSeatbeltWarning(bool isOn) {
+    if (m_seatbeltWarning != isOn) {
+        m_seatbeltWarning = isOn;
+        emit seatbeltWarningChanged();
+    }
+}
+
+void EVDashboardController::updateLowBeam(bool isOn) {
+    if (m_lowBeamOn != isOn) {
+        m_lowBeamOn = isOn;
+        emit lowBeamOnChanged();
+    }
+}
+
+void EVDashboardController::updateHighBeam(bool isOn) {
+    if (m_highBeamOn != isOn) {
+        m_highBeamOn = isOn;
+        emit highBeamOnChanged();
+    }
+}
+
+void EVDashboardController::updateCoolantError(bool isError) {
+    if (m_coolantWarning != isError) {
+        m_coolantWarning = isError;
+        emit coolantWarningChanged();
+    }
+}
+
+void EVDashboardController::updateCurrentGear(const QString &gear) {
+    if (m_currentGear != gear) {
+        m_currentGear = gear;
+        emit currentGearChanged();
+    }
 }

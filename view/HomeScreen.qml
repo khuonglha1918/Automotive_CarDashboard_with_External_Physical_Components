@@ -26,6 +26,33 @@ Item {
     property int radius: 50
 
     // ===========================
+    // UART CONNECTION SETUP
+    // ===========================
+    Connections {
+        target: serialController
+        function onSeatbeltStatusChanged(isOn) {
+            evDashboard.updateSeatbeltWarning(isOn);
+            console.log("Seatbelt status updated by STM32:", isOn);
+        }
+        function onLowBeamStatusChanged(isOn) {
+            evDashboard.updateLowBeam(isOn);
+            console.log("Low beam status updated by STM32:", isOn);
+        }
+        function onHighBeamStatusChanged(isOn) {
+            evDashboard.updateHighBeam(isOn);
+            console.log("High beam status updated by STM32:", isOn);
+        }
+        function onCoolantErrorChanged(isError) {
+            evDashboard.updateCoolantError(isError);
+            console.log("Coolant error status updated by STM32:", isError);
+        }
+        function onGearPositionChanged(gear) {
+            evDashboard.updateCurrentGear(gear);
+            console.log("Gear position status updated by STM32:", gear);
+        }
+    }
+
+    // ===========================
     // BACKGROUND
     // ===========================
     Rectangle {
@@ -350,7 +377,6 @@ Item {
             // Status icon repeater - creates 7 status indicators
             Repeater {
                 model: 7
-
                 delegate: Item {
                     width: root.spacing*2
                     height: root.spacing*2
@@ -364,11 +390,9 @@ Item {
                         height: root.spacing*2.5
                         radius: width/2
                         // FIXED: Only show for lowbeam (index 2) and highbeam (index 3)
-                        visible: (index === 2 && evDashboard.lowBeamOn) ||
-                                (index === 3 && evDashboard.highBeamOn)
-                        // Green for lowbeam, blue for highbeam
-                        color: index === 2 ? "#1a37e666" : "#1a4da6ff"
-                        border.color: index === 2 ? "#37e666" : "#4da6ff"
+                        visible: (index === 2 && evDashboard.lowBeamOn) || (index === 3 && evDashboard.highBeamOn)
+                        color: "#1a37e666"
+                        border.color: "#37e666"
                         border.width: 3
 
                         // Smooth fade in/out
@@ -448,8 +472,6 @@ Item {
                         // Color mapping:
                         // Red (#ff4444): handbrake, seatbelt, battery, coolant (critical warnings)
                         // Amber (#ffaa00): ABS system
-                        // Green (#37e666): Low beam lights
-                        // Blue (#4da6ff): High beam lights
                         color: {
                             switch (index) {
                                 case 0: return "#ff4444";  // Handbrake - Red

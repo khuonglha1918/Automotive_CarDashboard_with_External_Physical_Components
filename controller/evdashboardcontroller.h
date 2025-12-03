@@ -33,16 +33,16 @@ class EVDashboardController : public QObject
     Q_PROPERTY(double fullCapacity READ fullCapacity NOTIFY fullCapacityChanged)
     
     // Gear properties
-    Q_PROPERTY(QString currentGear READ currentGear NOTIFY currentGearChanged)
+    Q_PROPERTY(QString currentGear READ currentGear WRITE setCurrentGear NOTIFY currentGearChanged)
     
     // Status indicators (each as a boolean property)
     Q_PROPERTY(bool handbrakeWarning READ handbrakeWarning NOTIFY handbrakeWarningChanged)
     Q_PROPERTY(bool absWarning READ absWarning NOTIFY absWarningChanged)
-    Q_PROPERTY(bool lowBeamOn READ lowBeamOn NOTIFY lowBeamOnChanged)
-    Q_PROPERTY(bool highBeamOn READ highBeamOn NOTIFY highBeamOnChanged)
-    Q_PROPERTY(bool seatbeltWarning READ seatbeltWarning NOTIFY seatbeltWarningChanged)
+    Q_PROPERTY(bool lowBeamOn READ lowBeamOn WRITE setLowBeamOn NOTIFY lowBeamOnChanged)
+    Q_PROPERTY(bool highBeamOn READ highBeamOn WRITE setHighBeamOn NOTIFY highBeamOnChanged)
+    Q_PROPERTY(bool seatbeltWarning READ seatbeltWarning WRITE setSeatbeltWarning NOTIFY seatbeltWarningChanged)
     Q_PROPERTY(bool batteryWarning READ batteryWarning NOTIFY batteryWarningChanged)
-    Q_PROPERTY(bool coolantWarning READ coolantWarning NOTIFY coolantWarningChanged)
+    Q_PROPERTY(bool coolantWarning READ coolantWarning WRITE setCoolantWarning NOTIFY coolantWarningChanged)
 
 public:
     explicit EVDashboardController(QObject *parent = nullptr);
@@ -65,6 +65,14 @@ public:
     bool seatbeltWarning() const { return m_seatbeltWarning; }
     bool batteryWarning() const { return m_batteryWarning; }
     bool coolantWarning() const { return m_coolantWarning; }
+
+    void setSeatbeltWarning(bool warning);
+    void setLowBeamOn(bool isOn);
+    void setHighBeamOn(bool isOn);
+    void setCoolantWarning(bool isError);
+    void setCurrentGear(const QString &gear);
+
+    Q_INVOKABLE void updateSeatbeltWarning(bool isOn);
     
     // PERFORMANCE OPTIMIZATION: QML logic offloaded to C++
     // These Q_INVOKABLE methods reduce QML processing overhead on embedded hardware
@@ -132,6 +140,11 @@ public:
      * OPTIMIZATION: Precomputed border colors eliminate QML calculations
      */
     Q_INVOKABLE QString getCircleBorderColor(int index) const;
+
+    Q_INVOKABLE void updateLowBeam(bool isOn);
+    Q_INVOKABLE void updateHighBeam(bool isOn);
+    Q_INVOKABLE void updateCoolantError(bool isError);
+    Q_INVOKABLE void updateCurrentGear(const QString &gear);
 
 signals:
     // Signals emitted when properties change

@@ -4,6 +4,7 @@
 #include <QtCore/qstringliteral.h>
 #include "mediacontroller.h"
 #include "evdashboardcontroller.h"
+#include "serialcontroller.h"
 
 int main(int argc, char *argv[])
 {
@@ -17,6 +18,17 @@ int main(int argc, char *argv[])
     // Register EVDashboardController to QML
     EVDashboardController evDashboardController;
     engine.rootContext()->setContextProperty("evDashboard", &evDashboardController);
+
+    // Register SerialController to QML
+    SerialController serialController;
+    serialController.connectSerialPort("COM3", QSerialPort::Baud115200);
+    engine.rootContext()->setContextProperty("serialController", &serialController);
+
+    QObject::connect(&serialController, &SerialController::seatbeltStatusChanged, &evDashboardController, &EVDashboardController::updateSeatbeltWarning);
+    QObject::connect(&serialController, &SerialController::lowBeamStatusChanged, &evDashboardController, &EVDashboardController::updateLowBeam);
+    QObject::connect(&serialController, &SerialController::highBeamStatusChanged, &evDashboardController, &EVDashboardController::updateHighBeam);
+    QObject::connect(&serialController, &SerialController::coolantErrorChanged, &evDashboardController, &EVDashboardController::updateCoolantError);
+    QObject::connect(&serialController, &SerialController::gearPositionChanged, &evDashboardController, &EVDashboardController::updateCurrentGear);
 
     // Define QML entry point URL
     const QUrl url(QStringLiteral("qrc:/infotainment-app/Main.qml"));

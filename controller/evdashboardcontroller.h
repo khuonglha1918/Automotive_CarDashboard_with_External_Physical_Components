@@ -145,6 +145,7 @@ public:
     Q_INVOKABLE void updateHighBeam(bool isOn);
     Q_INVOKABLE void updateCoolantError(bool isError);
     Q_INVOKABLE void updateCurrentGear(const QString &gear);
+    Q_INVOKABLE void updateBatteryLevel(int soc);
 
 signals:
     // Signals emitted when properties change

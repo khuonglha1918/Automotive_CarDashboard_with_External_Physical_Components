@@ -50,6 +50,10 @@ Item {
             evDashboard.updateCurrentGear(gear);
             console.log("Gear position status updated by STM32:", gear);
         }
+        function onSocStatusChanged(soc) {
+            evDashboard.updateBatteryLevel(soc);
+            console.log("SOC battery level updated by STM32:", soc);
+        }
     }
 
     // ===========================
@@ -496,8 +500,8 @@ Item {
 
     // ===========================
     // GEAR SELECTOR DISPLAY
-    // Shows available gears (N, D, R, B) with current gear highlighted
-    // N = Neutral, D = Drive, R = Reverse, B = Brake/Low gear
+    // Shows available gears (N, D, R, P) with current gear highlighted
+    // N = Neutral, D = Drive, R = Reverse, P = Park
     // Current gear from controller is highlighted with a colored background
     // ===========================
     Rectangle {
@@ -516,7 +520,7 @@ Item {
 
             // Create gear selector buttons
             Repeater {
-                model: ["N", "D", "R", "B"]
+                model: ["N", "D", "R", "P"]
 
                 delegate: Rectangle {
                     width: rect_gear.width / 4

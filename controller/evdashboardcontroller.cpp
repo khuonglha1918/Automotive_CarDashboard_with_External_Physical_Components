@@ -132,7 +132,7 @@ void EVDashboardController::updateSimulatedData()
     if (m_currentSpeed > 0) {
         // Discharge battery while driving (slower discharge at lower speeds)
         // In B (brake) mode, simulate regenerative braking with slower discharge
-        int dischargeRate = (m_currentGear == "B") ? 6 : 4; // B mode discharges slower
+        int dischargeRate = (m_currentGear == "P") ? 6 : 4; // P mode discharges slower
         if (m_simulationStep % dischargeRate == 0 && m_batteryLevel > 0) {
             m_batteryLevel--;
             emit batteryLevelChanged();
@@ -452,5 +452,29 @@ void EVDashboardController::updateCurrentGear(const QString &gear) {
     if (m_currentGear != gear) {
         m_currentGear = gear;
         emit currentGearChanged();
+    }
+}
+
+void EVDashboardController::updateBatteryLevel(int soc)
+{
+    int newSoc = qBound(0, soc, 100);
+    if (m_batteryLevel != newSoc) {
+        m_batteryLevel = newSoc;
+
+        QString newBatteryFill;
+        if (m_batteryLevel < 20) {
+            newBatteryFill = "#ff8a80";
+        } else if (m_batteryLevel < 50) {
+            newBatteryFill = "#fff176";
+        } else {
+            newBatteryFill = "#66ffa6";
+        }
+
+        if (newBatteryFill != m_batteryFill) {
+            m_batteryFill = newBatteryFill;
+            emit batteryFillChanged();
+        }
+
+        emit batteryLevelChanged();
     }
 }

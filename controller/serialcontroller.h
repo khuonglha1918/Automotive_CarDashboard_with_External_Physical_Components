@@ -14,7 +14,8 @@ signals:
     void lowBeamStatusChanged(bool isOn);
     void highBeamStatusChanged(bool isOn);
     void coolantErrorChanged(bool isError);
-    void gearPositionChanged(const QString &gear);              // truyền chuỗi "N", "D", "R", "B"
+    void gearPositionChanged(const QString &gear);              // truyền chuỗi "N", "D", "R", "P"
+    void socStatusChanged(int soc);
 private:
     QSerialPort m_serialPort;
     QByteArray m_readBuffer;

@@ -3,6 +3,7 @@
 #define ID_BEAM 0x02
 #define ID_COOLANT 0x03
 #define ID_GEAR 0x04
+#define ID_SOC 0x05
 
 #include "serialcontroller.h"
 #include <QObject>
@@ -99,10 +100,15 @@ void SerialController::processDataPacket(const QByteArray &data) {
         case 1: gear_pos = "N"; break;
         case 2: gear_pos = "D"; break;
         case 3: gear_pos = "R"; break;
-        case 4: gear_pos = "B"; break;
+        case 4: gear_pos = "P"; break;
         default: gear_pos = "-";
         }
         emit gearPositionChanged(gear_pos);
+        break;
+    }
+    case ID_SOC: {
+        quint8 soc_val = dataByte1;
+        emit socStatusChanged(soc_val);
         break;
     }
     default:

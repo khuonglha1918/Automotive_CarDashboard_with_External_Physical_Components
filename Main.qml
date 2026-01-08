@@ -1,6 +1,7 @@
 import QtQuick
 import QtMultimedia
 import "view"
+
 Window {
     id: root
     width: 1920
@@ -69,8 +70,5 @@ Window {
             color: "#35363f"
             radius: 50
         }
-
     }
-
-
 }
